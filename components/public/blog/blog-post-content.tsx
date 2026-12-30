@@ -285,7 +285,7 @@ export function BlogPostContent({ post }: BlogPostContentProps) {
 
       {/* Related Posts */}
       {relatedPosts.length > 0 && (
-        <section className="px-4 sm:px-6 py-16 sm:py-20 border-t border-border/30">
+        <section className="px-4 sm:px-6 py-16 sm:py-20">
           <div className="mx-auto max-w-4xl">
             <div className="mb-8">
               <span className="inline-block rounded-lg border border-border bg-secondary/50 px-3 py-1.5 font-mono text-xs tracking-wider text-muted-foreground mb-4">
@@ -302,7 +302,7 @@ export function BlogPostContent({ post }: BlogPostContentProps) {
                   key={relatedPost.id}
                   href={`/blog/${relatedPost.slug}`}
                   className={cn(
-                    "group relative overflow-hidden rounded-xl border border-border bg-card/40 glass p-5 transition-all duration-300 hover:border-primary/40 hover:bg-card/60 hover-lift opacity-0",
+                    "group relative overflow-hidden rounded-2xl border border-border bg-card/40 glass p-5 transition-all duration-300 hover:border-primary/40 hover:bg-card/60 hover-lift opacity-0",
                     isVisible && "animate-fade-in-up",
                   )}
                   style={{ animationDelay: `${500 + index * 100}ms` }}

@@ -23,7 +23,11 @@ without a redeploy. There is no manual timestamp to edit — leave `next.config.
 Education → Footer. Each section is a component in `components/` reading from `/data`.
 
 ## Style
-Match existing patterns: `SectionEyebrow` (`~/path` eyebrows), glass cards
-(`rounded-xl border bg-card/40 glass hover-lift`), `animate-fade-in-up` entrances, the teal
-`primary` token, mono labels. Keep `bg-gradient-to-*` classes as-is (codebase convention;
+Match existing patterns: `SectionEyebrow` (outlined pill with a glowing offset edge),
+`section-title` / `page-title` headings (fade to the right), `PrimaryCta` / `ArrowCta` from
+`components/cta.tsx`, glass cards (`rounded-2xl border bg-card/40 glass hover-lift`),
+`animate-fade-in-up` entrances, the green `primary` token, Inter for all UI text (mono only
+inside article code). The hero (`stage-dark`) stays dark in light mode, and `HeroArt` is tinted
+from `--primary`. The default palette lives in both `app/globals.css` and the `emerald` entry of
+`lib/themes.ts`; change them together. Header nav lives in `data/navigation.ts`. Keep `bg-gradient-to-*` classes as-is (codebase convention;
 ignore the v4 `bg-linear-*` lint hint).

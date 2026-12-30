@@ -53,11 +53,11 @@ export function Experience() {
   }, [])
 
   return (
-    <section id="experience" className="px-4 sm:px-6 py-20 sm:py-28 border-t border-border/30">
+    <section id="experience" className="px-4 sm:px-6 py-16 sm:py-24">
       <div className="mx-auto max-w-7xl">
         <div className="mb-10 sm:mb-14 space-y-3 animate-fade-in-up">
           <SectionEyebrow path="experience" />
-          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">Where I&apos;ve worked</h2>
+          <h2 className="section-title">Where I&apos;ve worked</h2>
           <p className="max-w-2xl text-base sm:text-lg text-muted-foreground leading-relaxed">
             The roles and teams that shaped how I build.
           </p>
@@ -81,10 +81,10 @@ export function Experience() {
               >
                 {/* Left: period · duration · location */}
                 <div className="flex flex-col gap-1 pt-0.5">
-                  <span className="font-mono text-sm text-foreground">{period}</span>
-                  {duration && <span className="font-mono text-xs text-muted-foreground">{duration}</span>}
+                  <span className="text-sm text-foreground">{period}</span>
+                  {duration && <span className="text-xs text-muted-foreground">{duration}</span>}
                   {item.location && (
-                    <span className="font-mono text-xs text-muted-foreground">{item.location.toLowerCase()}</span>
+                    <span className="text-xs text-muted-foreground">{item.location.toLowerCase()}</span>
                   )}
                 </div>
 
@@ -93,20 +93,20 @@ export function Experience() {
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                     <h3 className="text-lg sm:text-xl font-semibold tracking-tight">{item.role}</h3>
                     {isCurrent && (
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-2.5 py-0.5 font-mono text-[10px] text-primary">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-2.5 py-0.5 text-[10px] text-primary">
                         <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
                         current
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 font-mono text-sm text-primary">{item.company}</p>
+                  <p className="mt-1 text-sm text-primary">{item.company}</p>
 
                   <p className="mt-4 max-w-2xl text-sm sm:text-[15px] leading-relaxed text-muted-foreground">
                     {item.description.replace(/\*\*/g, "")}
                   </p>
 
                   {item.tags && item.tags.length > 0 && (
-                    <p className="mt-5 font-mono text-xs leading-relaxed text-muted-foreground/80">
+                    <p className="mt-5 text-xs leading-relaxed text-muted-foreground/80">
                       {item.tags.join("  ·  ")}
                     </p>
                   )}

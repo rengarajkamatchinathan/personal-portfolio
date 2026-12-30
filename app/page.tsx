@@ -26,9 +26,9 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personStructuredData) }}
       />
-      <main className="relative min-h-screen overflow-hidden scanlines">
+      <main className="relative min-h-screen overflow-hidden">
         <CursorGlow />
-        <div className="relative z-10">
+        <div className="page-ambient relative z-10">
           <Header />
           <HeroSection />
           <About />

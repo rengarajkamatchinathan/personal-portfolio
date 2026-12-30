@@ -54,13 +54,13 @@ const orderedDomains = [...capabilities.domains].sort(
 
 export function Capabilities() {
   return (
-    <section id="skills" className="px-4 sm:px-6 py-20 sm:py-28 border-t border-border/30">
+    <section id="skills" className="px-4 sm:px-6 py-16 sm:py-24">
       <div className="mx-auto max-w-7xl">
         <div className="mb-10 sm:mb-14 space-y-3 animate-fade-in-up">
           <SectionEyebrow path="skills" />
-          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">{capabilities.heading}</h2>
+          <h2 className="section-title">{capabilities.heading}</h2>
           <p className="max-w-2xl text-base sm:text-lg text-muted-foreground leading-relaxed">{capabilities.intro}</p>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 font-mono text-[11px] text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-[11px] text-muted-foreground">
             <span className="inline-flex items-center gap-1.5"><DotMeter level={3} /> core</span>
             <span className="inline-flex items-center gap-1.5"><DotMeter level={2} /> working</span>
             <span className="inline-flex items-center gap-1.5"><DotMeter level={1} /> familiar</span>
@@ -75,7 +75,7 @@ export function Capabilities() {
             return (
               <article
                 key={domain.title}
-                className={`group relative overflow-hidden rounded-xl border border-border bg-card/40 glass p-6 sm:p-7 transition-all duration-400 hover:border-primary/40 hover:bg-card/60 active:scale-[0.99] hover-lift animate-fade-in-up ${spanClass[domain.iconKey] ?? ""}`}
+                className={`group relative overflow-hidden rounded-2xl border border-border bg-card/40 glass p-6 sm:p-7 transition-all duration-400 hover:border-primary/40 hover:bg-card/60 active:scale-[0.99] hover-lift animate-fade-in-up ${spanClass[domain.iconKey] ?? ""}`}
                 style={{ animationDelay: `${index * 100 + 200}ms` }}
               >
                 <div className="mb-2 flex items-center gap-3">
@@ -93,7 +93,7 @@ export function Capabilities() {
                   {sorted.map((tool) => (
                     <span
                       key={tool}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-border/80 bg-secondary/60 px-2.5 py-1 font-mono text-xs text-secondary-foreground transition-colors hover:border-primary/50 hover:bg-primary/10 hover:text-primary"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-border/80 bg-secondary/60 px-2.5 py-1 text-xs text-secondary-foreground transition-colors hover:border-primary/50 hover:bg-primary/10 hover:text-primary"
                     >
                       <BrandGlyph name={tool} />
                       {tool}
@@ -109,9 +109,9 @@ export function Capabilities() {
         </div>
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center animate-fade-in-up stagger-4">
-          <span className="font-mono text-xs uppercase tracking-wider text-primary shrink-0">Practices</span>
+          <span className="text-xs uppercase tracking-wider text-primary shrink-0">Practices</span>
           <div className="hidden h-px flex-1 bg-border/50 sm:block" />
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-muted-foreground">
             {capabilities.practices.map((practice, index) => (
               <span key={practice} className="flex items-center gap-3">
                 {index > 0 && <span className="text-primary/40">·</span>}

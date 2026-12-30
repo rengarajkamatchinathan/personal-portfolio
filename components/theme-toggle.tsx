@@ -56,7 +56,7 @@ export function ThemeToggle() {
       aria-label={`Switch to ${nextTheme.label} theme`}
     >
       <CurrentIcon className="size-4" />
-      <span className="absolute -bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-card px-2 py-0.5 font-mono text-[10px] text-muted-foreground opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+      <span className="absolute -bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-card px-2 py-0.5 text-[10px] text-muted-foreground opacity-0 transition-opacity duration-200 group-hover:opacity-100">
         {resolvedTheme ?? currentTheme}
       </span>
     </button>

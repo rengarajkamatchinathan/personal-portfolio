@@ -6,7 +6,7 @@ export default function NotFound() {
       <div className="max-w-2xl text-center">
         <div className="mb-8">
           {/* 404 Glitch Effect */}
-          <h1 className="text-9xl font-bold mb-4 font-mono relative">
+          <h1 className="text-9xl font-bold mb-4 relative">
             <span className="glitch inline-block">404</span>
           </h1>
           <div className="h-1 w-32 bg-primary mx-auto mb-8" />
@@ -40,7 +40,7 @@ export default function NotFound() {
           </Link>
         </div>
 
-        <div className="text-sm text-muted-foreground font-mono">
+        <div className="text-sm text-muted-foreground">
           <span className="text-primary">&gt;</span> Error code: 404_NOT_FOUND
         </div>
       </div>

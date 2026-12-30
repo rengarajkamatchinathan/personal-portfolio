@@ -45,11 +45,11 @@ export function LabNotes() {
   const [expandedNote, setExpandedNote] = useState<number | null>(null)
 
   return (
-    <section id="notes" className="px-4 sm:px-6 py-20 sm:py-28 border-t border-border/30">
+    <section id="notes" className="px-4 sm:px-6 py-16 sm:py-24">
       <div className="mx-auto max-w-7xl">
         <div className="mb-10 sm:mb-14 space-y-3 animate-fade-in-up">
           <SectionEyebrow path="notes" />
-          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">Lab Notes</h2>
+          <h2 className="section-title">Lab Notes</h2>
           <p className="max-w-2xl text-base sm:text-lg text-muted-foreground leading-relaxed">
             Brief observations, technical findings, and thoughts from the workbench.
           </p>
@@ -60,7 +60,7 @@ export function LabNotes() {
             <article
               key={note.id}
               className={cn(
-                "group relative cursor-pointer overflow-hidden rounded-xl border border-border bg-card/40 glass p-6 sm:p-7 transition-all duration-400 hover:border-primary/40 hover:bg-card/60 active:scale-[0.99] hover-lift animate-fade-in-up",
+                "group relative cursor-pointer overflow-hidden rounded-2xl border border-border bg-card/40 glass p-6 sm:p-7 transition-all duration-400 hover:border-primary/40 hover:bg-card/60 active:scale-[0.99] hover-lift animate-fade-in-up",
                 expandedNote === note.id && "border-primary/50 bg-card/70",
               )}
               style={{ animationDelay: `${index * 100 + 200}ms` }}
@@ -75,10 +75,10 @@ export function LabNotes() {
 
               <div className="relative z-10">
                 <div className="mb-4 sm:mb-5 flex items-center justify-between gap-3">
-                  <span className="rounded-lg border border-border/80 bg-secondary/60 px-3 py-1.5 font-mono text-xs text-muted-foreground transition-colors group-hover:border-primary/50 group-hover:text-foreground">
+                  <span className="rounded-lg border border-border/80 bg-secondary/60 px-3 py-1.5 text-xs text-muted-foreground transition-colors group-hover:border-primary/50 group-hover:text-foreground">
                     {note.category}
                   </span>
-                  <span className="font-mono text-xs text-muted-foreground">{note.date}</span>
+                  <span className="text-xs text-muted-foreground">{note.date}</span>
                 </div>
 
                 <h3 className="mb-3 text-lg sm:text-xl font-semibold tracking-tight transition-colors duration-300 group-hover:text-gradient">
@@ -87,7 +87,7 @@ export function LabNotes() {
 
                 <p className="text-sm leading-relaxed text-muted-foreground">{note.excerpt}</p>
 
-                <div className="mt-5 flex items-center gap-2 font-mono text-xs text-primary transition-all duration-300 sm:opacity-0 sm:translate-x-[-8px] group-hover:opacity-100 group-hover:translate-x-0">
+                <div className="mt-5 flex items-center gap-2 text-xs text-primary transition-all duration-300 sm:opacity-0 sm:translate-x-[-8px] group-hover:opacity-100 group-hover:translate-x-0">
                   <span>read more</span>
                   <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
                 </div>

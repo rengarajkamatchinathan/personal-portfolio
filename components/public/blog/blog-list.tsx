@@ -34,7 +34,7 @@ export function BlogList() {
         <article
           key={post.id}
           className={cn(
-            "group relative cursor-pointer overflow-hidden rounded-xl border border-border bg-card/40 glass p-6 sm:p-7 transition-all duration-400 hover:border-primary/40 hover:bg-card/60 active:scale-[0.995] hover-lift opacity-0",
+            "group relative cursor-pointer overflow-hidden rounded-2xl border border-border bg-card/40 glass p-6 sm:p-7 transition-all duration-400 hover:border-primary/40 hover:bg-card/60 active:scale-[0.995] hover-lift opacity-0",
             isVisible && "animate-fade-in-up",
             post.featured && "ring-1 ring-primary/20",
           )}
@@ -53,11 +53,11 @@ export function BlogList() {
 
           <div className="relative z-0">
             <div className="mb-4 flex flex-wrap items-center gap-3">
-              <span className="rounded-lg border border-border/80 bg-secondary/60 px-3 py-1.5 font-mono text-xs text-muted-foreground transition-colors group-hover:border-primary/50 group-hover:text-foreground">
+              <span className="rounded-lg border border-border/80 bg-secondary/60 px-3 py-1.5 text-xs text-muted-foreground transition-colors group-hover:border-primary/50 group-hover:text-foreground">
                 {post.category}
               </span>
               {post.featured && (
-                <span className="rounded-lg border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-xs text-primary">
+                <span className="rounded-lg border border-primary/50 bg-primary/10 px-3 py-1.5 text-xs text-primary">
                   featured
                 </span>
               )}
@@ -85,7 +85,7 @@ export function BlogList() {
               <div className="flex items-center gap-3">
                 <Avatar className="h-9 w-9 border border-border">
                   <AvatarImage src={post.author.avatar || "/placeholder.svg"} alt={post.author.name} />
-                  <AvatarFallback className="bg-secondary text-xs font-mono">
+                  <AvatarFallback className="bg-secondary text-xs">
                     {post.author.name
                       .split(" ")
                       .map((n) => n[0])
@@ -98,7 +98,7 @@ export function BlogList() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 font-mono text-xs text-primary transition-all duration-300 sm:opacity-0 sm:translate-x-[-8px] group-hover:opacity-100 group-hover:translate-x-0">
+              <div className="flex items-center gap-2 text-xs text-primary transition-all duration-300 sm:opacity-0 sm:translate-x-[-8px] group-hover:opacity-100 group-hover:translate-x-0">
                 <span>read article</span>
                 <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
               </div>
@@ -108,7 +108,7 @@ export function BlogList() {
               {post.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-md bg-secondary/40 px-2 py-1 font-mono text-[10px] text-muted-foreground transition-colors group-hover:bg-secondary/60"
+                  className="rounded-md bg-secondary/40 px-2 py-1 text-[10px] text-muted-foreground transition-colors group-hover:bg-secondary/60"
                 >
                   #{tag}
                 </span>

@@ -41,7 +41,7 @@ export default function Error({
                 A critical error occurred. We apologize for the inconvenience.
               </p>
               {error.message && (
-                <p className="text-sm text-muted-foreground font-mono bg-muted px-4 py-2 rounded mt-4">
+                <p className="text-sm text-muted-foreground bg-muted px-4 py-2 rounded mt-4">
                   {error.message}
                 </p>
               )}

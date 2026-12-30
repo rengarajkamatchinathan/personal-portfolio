@@ -1,65 +1,43 @@
-import Link from "next/link"
-import { ArrowRight } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { ArrowCta } from "@/components/cta"
 import { SectionEyebrow } from "@/components/section-eyebrow"
 import { about } from "@/data/about"
 
-// Small dim terminal prompt, e.g.  ❯ cat about.md
-function Prompt({ command }: { command: string }) {
-  return (
-    <p className="font-mono text-xs text-primary">
-      <span className="text-primary/50">❯</span> {command}
-    </p>
-  )
-}
-
 export function About() {
   return (
-    <section id="about" className="px-4 sm:px-6 py-20 sm:py-28 border-t border-border/30">
+    <section id="about" className="px-4 sm:px-6 py-16 sm:py-24">
       <div className="mx-auto max-w-7xl">
-        <div className="space-y-3 animate-fade-in-up">
+        <div className="space-y-6 animate-fade-in-up">
           <SectionEyebrow path="about" />
-          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">{about.heading}</h2>
+          <h2 className="section-title">{about.heading}</h2>
         </div>
 
-        <div className="mt-8 grid gap-8 lg:mt-10 lg:grid-cols-3 lg:gap-12">
-          {/* Bio — framed as `cat about.md` output */}
-          <div className="space-y-4 lg:col-span-2 animate-fade-in-up stagger-2">
-            <Prompt command="cat about.md" />
-            <div className="space-y-5 text-base leading-relaxed text-muted-foreground sm:text-lg">
+        <div className="mt-10 grid gap-10 lg:mt-14 lg:grid-cols-[1fr_24rem] lg:gap-20">
+          <div className="animate-fade-in-up stagger-2">
+            <div className="space-y-6 text-lg leading-relaxed text-muted-foreground">
               {about.bio.map((paragraph, index) => (
-                <p key={index}>{paragraph}</p>
+                <p key={index} className="first:text-xl first:text-foreground sm:first:text-2xl sm:first:leading-snug">
+                  {paragraph}
+                </p>
               ))}
             </div>
+            <ArrowCta href={about.cta.href} className="mt-10">
+              {about.cta.label}
+            </ArrowCta>
           </div>
 
-          {/* Facts — as a .profile config block */}
-          <div className="space-y-4 lg:col-span-1 animate-fade-in-up stagger-3">
-            <Prompt command="cat ~/.profile" />
-            <dl className="space-y-2.5">
+          <div className="overflow-hidden rounded-2xl border border-border bg-card/40 glass animate-fade-in-up stagger-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={about.portrait.src} alt={about.portrait.alt} className="aspect-[4/3] w-full object-cover object-[50%_30%]" />
+            <dl className="divide-y divide-border px-6 py-2">
               {about.facts.map((fact) => (
-                <div key={fact.label} className="flex items-baseline gap-3 font-mono text-xs sm:text-sm">
-                  <dt className="w-24 shrink-0 text-muted-foreground">{fact.label}</dt>
-                  <dd className={cn("flex items-center gap-2 text-foreground", fact.label === "status" && "text-primary")}>
-                    {fact.label === "status" && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
-                    )}
-                    {fact.value}
-                  </dd>
+                <div key={fact.label} className="flex items-baseline justify-between gap-4 py-3 text-sm">
+                  <dt className="capitalize text-muted-foreground">{fact.label}</dt>
+                  <dd className={cn("text-right", fact.label === "status" && "text-primary")}>{fact.value}</dd>
                 </div>
               ))}
             </dl>
           </div>
-        </div>
-
-        <div className="mt-10 lg:mt-12 animate-fade-in-up stagger-4">
-          <Link
-            href={about.cta.href}
-            className="group inline-flex items-center gap-2 font-mono text-sm text-primary transition-colors hover:text-foreground"
-          >
-            <span className="underline-animate">{about.cta.label}</span>
-            <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-          </Link>
         </div>
       </div>
     </section>

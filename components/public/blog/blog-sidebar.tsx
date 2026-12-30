@@ -92,7 +92,7 @@ export function BlogSidebar() {
       <div className={cn("opacity-0", isVisible && "animate-fade-in-up stagger-1")}>
         <div className="flex items-center gap-2 mb-4">
           <TrendingUp className="h-4 w-4 text-primary" />
-          <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">Categories</h3>
+          <h3 className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Categories</h3>
         </div>
         <div className="space-y-1">
           {categories.map((category) => (
@@ -107,7 +107,7 @@ export function BlogSidebar() {
               )}
             >
               <span>{category.name}</span>
-              <span className="rounded-md bg-secondary/60 px-2 py-0.5 font-mono text-xs">{category.count}</span>
+              <span className="rounded-md bg-secondary/60 px-2 py-0.5 text-xs">{category.count}</span>
             </button>
           ))}
         </div>
@@ -117,13 +117,13 @@ export function BlogSidebar() {
       <div className={cn("opacity-0", isVisible && "animate-fade-in-up stagger-2")}>
         <div className="flex items-center gap-2 mb-4">
           <Tag className="h-4 w-4 text-primary" />
-          <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">Popular Tags</h3>
+          <h3 className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Popular Tags</h3>
         </div>
         <div className="flex flex-wrap gap-2">
           {popularTags.map((tag) => (
             <button
               key={tag}
-              className="rounded-lg border border-border/50 bg-card/40 px-3 py-1.5 font-mono text-xs text-muted-foreground transition-all duration-300 hover:border-primary/50 hover:bg-primary/10 hover:text-primary"
+              className="rounded-lg border border-border/50 bg-card/40 px-3 py-1.5 text-xs text-muted-foreground transition-all duration-300 hover:border-primary/50 hover:bg-primary/10 hover:text-primary"
             >
               #{tag}
             </button>
@@ -134,13 +134,13 @@ export function BlogSidebar() {
       {/* Newsletter */}
       <div
         className={cn(
-          "rounded-xl border border-border/50 bg-card/40 glass p-6 opacity-0",
+          "rounded-2xl border border-border/50 bg-card/40 glass p-6 opacity-0",
           isVisible && "animate-fade-in-up stagger-3",
         )}
       >
         <div className="flex items-center gap-2 mb-3">
           <Mail className="h-4 w-4 text-primary" />
-          <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">Newsletter</h3>
+          <h3 className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Newsletter</h3>
         </div>
         <p className="text-sm text-muted-foreground mb-4">
           Get notified about new articles and experiments. No spam, unsubscribe anytime.
@@ -153,7 +153,7 @@ export function BlogSidebar() {
             onChange={(e) => setEmail(e.target.value)}
             className="bg-background/50 border-border/50 focus:border-primary/50"
           />
-          <Button type="submit" className="w-full font-mono text-xs uppercase tracking-wider">
+          <Button type="submit" className="w-full text-xs uppercase tracking-wider">
             Subscribe
           </Button>
         </form>
@@ -163,7 +163,7 @@ export function BlogSidebar() {
       <div className={cn("opacity-0", isVisible && "animate-fade-in-up stagger-4")}>
         <a
           href="/rss.xml"
-          className="flex items-center justify-center gap-2 rounded-lg border border-border/50 bg-card/40 px-4 py-3 font-mono text-xs text-muted-foreground transition-all duration-300 hover:border-primary/50 hover:bg-primary/10 hover:text-primary"
+          className="flex items-center justify-center gap-2 rounded-lg border border-border/50 bg-card/40 px-4 py-3 text-xs text-muted-foreground transition-all duration-300 hover:border-primary/50 hover:bg-primary/10 hover:text-primary"
         >
           <Rss className="h-4 w-4" />
           <span>Subscribe via RSS</span>

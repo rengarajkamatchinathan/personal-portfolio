@@ -3,18 +3,13 @@
 import { useState, useEffect, useRef } from "react"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
-import { Github, Twitter, Linkedin, Code2, Instagram } from "lucide-react"
+import { ChevronDown, Github, Twitter, Linkedin, Code2, Instagram } from "lucide-react"
 import { ThemeToggle } from "./theme-toggle"
 import { ThemeChanger } from "./theme-changer"
 import Link from "next/link"
 import { profile } from "@/data/profile"
+import { headerCta, navItems } from "@/data/navigation"
 import { LastSync } from "@/components/last-sync"
-
-const navItems = [
-  { label: "Home", href: "/" },
-  { label: "Projects", href: "/projects" },
-  { label: "Blog", href: "/blog" },
-]
 
 const socialLinks = [
   { label: "GitHub", href: profile.github, icon: Github },
@@ -25,11 +20,13 @@ const socialLinks = [
 ]
 
 export function Header() {
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
   const progressRef = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
+
+  // The homepage hero is always dark, so the header sitting on it is too.
+  const onHero = pathname === "/" && !isScrolled && !isMobileMenuOpen
 
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/"
@@ -65,103 +62,79 @@ export function Header() {
   return (
     <header
       className={cn(
-        "fixed top-0 left-0 right-0 z-50 transition-all duration-500",
-        isScrolled ? "border-b border-border/50 bg-background/80 backdrop-blur-xl shadow-sm" : "bg-transparent",
+        "fixed top-0 left-0 right-0 z-50 text-foreground transition-all duration-500",
+        onHero && "stage-dark",
+        isScrolled || isMobileMenuOpen ? "border-b border-border/50 bg-background/80 backdrop-blur-xl shadow-sm" : "bg-transparent",
       )}
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 py-4">
+      <div className="px-4 py-4 sm:px-6 [&>*]:mx-auto [&>*]:max-w-7xl">
         <nav className="flex items-center justify-between">
-          <Link href="/" className="group flex items-center gap-3">
-            <div className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-primary/50 bg-primary/10 font-mono text-sm text-primary transition-all duration-400 group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground group-hover:scale-105 group-hover:shadow-lg group-hover:shadow-primary/25">
-              <span className="glitch text-xs font-semibold">RK</span>
-            </div>
-            <span className="font-mono text-sm tracking-tight">
-              Rengaraj
-              <span className="bg-gradient-to-l from-primary/50 to-accent bg-clip-text text-transparent font-semibold">
-                {" "}K
-              </span>
-            </span>
-          </Link>
+          <div className="flex items-center gap-12">
+            <Link href="/" aria-label={`${profile.brand} — home`} className="group flex items-center gap-3">
+              <svg viewBox="0 0 40 40" className="h-9 w-9 transition-transform duration-500 group-hover:rotate-90" fill="currentColor" aria-hidden="true">
+                <path d="M20 0C21.5 0 24 11 26.5 13.5S40 18.5 40 20S29 24 26.5 26.5S21.5 40 20 40S16 29 13.5 26.5S0 21.5 0 20S11 16 13.5 13.5S18.5 0 20 0Z" />
+              </svg>
+              <span className="text-base font-medium tracking-tight">{profile.brand}</span>
+            </Link>
 
-          {/* Desktop Navigation */}
-          <div className="hidden items-center gap-1 md:flex">
-            {navItems.map((item, index) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                className={cn(
-                  "relative px-4 py-2.5 font-mono text-xs uppercase tracking-widest transition-all duration-300 rounded-lg",
-                  isActive(item.href)
-                    ? "text-primary"
-                    : "text-muted-foreground hover:text-foreground hover:bg-secondary/50",
-                  hoveredIndex === index && !isActive(item.href) && "text-foreground",
-                )}
-                onMouseEnter={() => setHoveredIndex(index)}
-                onMouseLeave={() => setHoveredIndex(null)}
-              >
-                <span
-                  className={cn(
-                    "absolute left-1.5 text-primary transition-all duration-200",
-                    isActive(item.href)
-                      ? "opacity-100 translate-x-0"
-                      : hoveredIndex === index
-                        ? "opacity-100 translate-x-0"
-                        : "opacity-0 -translate-x-2",
+            {/* Desktop Navigation */}
+            <ul className="hidden items-center gap-8 md:flex">
+              {navItems.map((item) => (
+                <li key={item.label} className="group relative">
+                  <Link
+                    href={item.href}
+                    aria-current={!item.children && isActive(item.href) ? "page" : undefined}
+                    className={cn(
+                      "flex items-center gap-2 py-2 text-base font-medium transition-colors hover:text-primary",
+                      !item.children && isActive(item.href) ? "text-foreground" : "text-foreground/75",
+                    )}
+                  >
+                    {item.label}
+                    {item.children && (
+                      <ChevronDown className="h-4 w-4 transition-transform duration-300 group-hover:rotate-180 group-focus-within:rotate-180" />
+                    )}
+                  </Link>
+                  {item.children && (
+                    <div className="invisible absolute -left-4 top-full pt-2 opacity-0 transition-all duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                      <ul className="w-48 rounded-2xl border border-border bg-popover p-2 text-popover-foreground shadow-xl">
+                        {item.children.map((child) => (
+                          <li key={child.label}>
+                            <Link
+                              href={child.href}
+                              className="block rounded-xl px-3 py-2 text-sm transition-colors hover:bg-primary/10 hover:text-primary"
+                            >
+                              {child.label}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   )}
-                >
-                  {">"}
-                </span>
-                <span
-                  className={cn(
-                    "transition-transform duration-200",
-                    (hoveredIndex === index || isActive(item.href)) && "translate-x-2",
-                  )}
-                >
-                  {item.label}
-                </span>
-                <span
-                  className={cn(
-                    "absolute bottom-1 left-1/2 -translate-x-1/2 h-0.5 bg-primary rounded-full transition-all duration-300",
-                    isActive(item.href) ? "w-6" : hoveredIndex === index ? "w-6" : "w-0",
-                  )}
-                />
-              </Link>
-            ))}
-            <div className="ml-2 flex items-center gap-1">
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="hidden items-center gap-2.5 whitespace-nowrap text-xs text-muted-foreground lg:flex">
+              <LastSync />
+            </div>
+            <div className="hidden items-center gap-1 md:flex">
               <ThemeChanger />
               <ThemeToggle />
             </div>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <div className="hidden items-center gap-1 sm:flex">
-              {socialLinks.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={link.label}
-                  className="group relative flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-all duration-300 hover:text-primary hover:bg-primary/10"
-                >
-                  <link.icon className="h-4 w-4 transition-transform duration-300 group-hover:scale-110" />
-                  <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-card border border-border px-2.5 py-1 font-mono text-[10px] text-muted-foreground opacity-0 transition-all duration-200 group-hover:opacity-100 group-hover:-bottom-9 pointer-events-none shadow-lg">
-                    {link.label}
-                  </span>
-                </a>
-              ))}
-            </div>
-
-            <div className="hidden h-5 w-px bg-border sm:block" />
-
-            <div className="hidden items-center gap-2.5 font-mono text-xs text-muted-foreground sm:flex px-3 py-1.5 rounded-full bg-secondary/50 border border-border/50">
-              <LastSync />
-            </div>
+            <a
+              href={headerCta.href}
+              className="hidden rounded-xl border border-foreground/20 bg-foreground/10 px-6 py-3 text-base font-medium backdrop-blur-md transition-colors hover:border-primary/60 hover:bg-primary/20 md:block"
+            >
+              {headerCta.label}
+            </a>
 
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-card/50 md:hidden transition-colors hover:bg-secondary"
               aria-label="Toggle menu"
+              aria-expanded={isMobileMenuOpen}
             >
               <div className="flex flex-col gap-1.5 w-5">
                 <span
@@ -190,8 +163,8 @@ export function Header() {
         {/* Mobile Menu */}
         <div
           className={cn(
-            " transition-all duration-400 md:hidden bg-background",
-            isMobileMenuOpen ? "max-h-96 opacity-100 pt-4" : "max-h-0 opacity-0",
+            "transition-all duration-400 md:hidden",
+            isMobileMenuOpen ? "visible max-h-[32rem] opacity-100 pt-4" : "invisible max-h-0 overflow-hidden opacity-0",
           )}
         >
           <div className="flex flex-col gap-1 border-t border-border/50 pt-4">
@@ -200,10 +173,9 @@ export function Header() {
                 key={item.label}
                 href={item.href}
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center gap-3 rounded-lg px-4 py-3.5 font-mono text-sm uppercase tracking-widest text-muted-foreground transition-all duration-200 active:bg-secondary hover:text-foreground hover:bg-secondary/50"
+                className="flex items-center gap-3 rounded-lg px-4 py-3.5 text-base font-medium text-muted-foreground transition-all duration-200 active:bg-secondary hover:text-foreground hover:bg-secondary/50"
                 style={{ animationDelay: `${index * 50}ms` }}
               >
-                <span className="text-primary">{">"}</span>
                 {item.label}
               </Link>
             ))}
@@ -229,7 +201,7 @@ export function Header() {
               </div>
             </div>
 
-            <div className="mt-3 flex items-center gap-2.5 px-4 py-3 font-mono text-xs text-muted-foreground bg-secondary/30 rounded-lg mx-4 mb-2">
+            <div className="mt-3 flex items-center gap-2.5 px-4 py-3 text-xs text-muted-foreground bg-secondary/30 rounded-lg mx-4 mb-2">
               <LastSync />
             </div>
           </div>

@@ -8,9 +8,9 @@ export default function PublicLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <main className="relative min-h-screen overflow-hidden scanlines">
+    <main className="relative min-h-screen overflow-hidden">
       <CursorGlow />
-      <div className="relative z-10">
+      <div className="page-ambient relative z-10">
         <Header />
         {children}
         <Footer />

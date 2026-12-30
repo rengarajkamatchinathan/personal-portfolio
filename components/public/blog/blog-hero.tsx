@@ -6,7 +6,7 @@ export function BlogHero() {
       <div className="mx-auto max-w-7xl">
         <div className="space-y-4 animate-fade-in-up">
           <SectionEyebrow path="blog" />
-          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl text-balance">
+          <h1 className="page-title text-balance">
             Blog &{" "}
             <span className="bg-gradient-to-l from-primary/50 to-accent text-transparent bg-clip-text">Insights</span>
           </h1>

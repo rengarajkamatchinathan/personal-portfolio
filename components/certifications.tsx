@@ -26,7 +26,7 @@ function CertBadge({ logo, short, issuer }: { logo?: string; short?: string; iss
 
   if (short) {
     return (
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary font-mono text-xs font-semibold uppercase tracking-wider text-foreground">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-xs font-semibold uppercase tracking-wider text-foreground">
         {short}
       </span>
     )
@@ -41,11 +41,11 @@ function CertBadge({ logo, short, issuer }: { logo?: string; short?: string; iss
 
 export function Certifications() {
   return (
-    <section id="certifications" className="px-4 sm:px-6 py-20 sm:py-28 border-t border-border/30">
+    <section id="certifications" className="px-4 sm:px-6 py-16 sm:py-24">
       <div className="mx-auto max-w-7xl">
         <div className="mb-10 sm:mb-14 space-y-3 animate-fade-in-up">
           <SectionEyebrow path="certifications" />
-          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">Certifications</h2>
+          <h2 className="section-title">Certifications</h2>
           <p className="max-w-2xl text-base sm:text-lg text-muted-foreground leading-relaxed">
             Credentials I&apos;ve earned along the way.
           </p>
@@ -55,13 +55,13 @@ export function Certifications() {
           {certifications.map((cert, index) => (
             <article
               key={cert.id}
-              className="group relative overflow-hidden rounded-xl border border-border bg-card/40 glass p-6 transition-all duration-400 hover:border-primary/40 hover:bg-card/60 hover-lift animate-fade-in-up"
+              className="group relative overflow-hidden rounded-2xl border border-border bg-card/40 glass p-6 transition-all duration-400 hover:border-primary/40 hover:bg-card/60 hover-lift animate-fade-in-up"
               style={{ animationDelay: `${index * 100 + 200}ms` }}
             >
               {/* Top row: badge + date */}
               <div className="mb-5 flex items-start justify-between gap-3">
                 <CertBadge logo={cert.logo} short={cert.short} issuer={cert.issuer} />
-                <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">{cert.year}</span>
+                <span className="text-xs uppercase tracking-wider text-muted-foreground">{cert.year}</span>
               </div>
 
               <h3 className="mb-2 text-lg sm:text-xl font-semibold leading-snug tracking-tight transition-colors duration-300 group-hover:text-gradient">
@@ -75,7 +75,7 @@ export function Certifications() {
                   href={cert.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group/link mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-primary transition-colors hover:text-foreground"
+                  className="group/link mt-4 inline-flex items-center gap-1.5 text-xs text-primary transition-colors hover:text-foreground"
                 >
                   <span className="underline-animate">verify</span>
                   <ExternalLink className="h-3.5 w-3.5 transition-transform group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />

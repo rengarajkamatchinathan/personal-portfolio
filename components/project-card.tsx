@@ -19,7 +19,7 @@ export function ProjectCard({ project, index = 0 }: { project: Project; index?: 
       href={`/projects/${project.id}`}
       aria-label={`View ${project.title}`}
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-xl border bg-card/40 glass transition-all duration-400 active:scale-[0.99] hover-lift hover:border-primary/40 hover:bg-card/70 animate-fade-in-up",
+        "group relative flex flex-col overflow-hidden rounded-2xl border bg-card/40 glass transition-all duration-400 active:scale-[0.99] hover-lift hover:border-primary/40 hover:bg-card/70 animate-fade-in-up",
         project.highlight ? "sm:col-span-2 lg:col-span-2 border-primary/30" : "border-border/60",
         project.featured && !project.highlight && "sm:col-span-2 lg:col-span-1",
       )}
@@ -28,7 +28,7 @@ export function ProjectCard({ project, index = 0 }: { project: Project; index?: 
       <div className="flex flex-1 flex-col p-6 sm:p-7">
         {/* Meta row: year · visibility · category (left) + status (right) */}
         <div className="mb-3 flex items-center justify-between gap-3">
-          <span className="font-mono text-xs text-muted-foreground">{meta || " "}</span>
+          <span className="text-xs text-muted-foreground">{meta || " "}</span>
           <span className="flex items-center gap-2.5">
             <span
               className={cn(
@@ -38,7 +38,7 @@ export function ProjectCard({ project, index = 0 }: { project: Project; index?: 
                 project.status === "archived" && "bg-muted-foreground",
               )}
             />
-            <span className="font-mono text-xs text-muted-foreground">{project.status}</span>
+            <span className="text-xs text-muted-foreground">{project.status}</span>
           </span>
         </div>
 
@@ -55,13 +55,13 @@ export function ProjectCard({ project, index = 0 }: { project: Project; index?: 
           {visibleTags.map((tag) => (
             <span
               key={tag}
-              className="rounded-md border border-border/80 bg-secondary/60 px-2.5 py-1 font-mono text-xs text-secondary-foreground transition-colors group-hover:border-primary/30"
+              className="rounded-md border border-border/80 bg-secondary/60 px-2.5 py-1 text-xs text-secondary-foreground transition-colors group-hover:border-primary/30"
             >
               {tag}
             </span>
           ))}
           {hiddenTagCount > 0 && (
-            <span className="rounded-md border border-dashed border-border/70 bg-secondary/30 px-2.5 py-1 font-mono text-xs text-muted-foreground">
+            <span className="rounded-md border border-dashed border-border/70 bg-secondary/30 px-2.5 py-1 text-xs text-muted-foreground">
               +{hiddenTagCount}
             </span>
           )}
@@ -69,7 +69,7 @@ export function ProjectCard({ project, index = 0 }: { project: Project; index?: 
 
         {/* Availability hints — what's waiting on the detail page (not links themselves). */}
         {(project.live || project.github) && (
-          <div className="mt-auto flex items-center gap-4 pt-1 font-mono text-[11px] text-muted-foreground">
+          <div className="mt-auto flex items-center gap-4 pt-1 text-[11px] text-muted-foreground">
             {project.live && (
               <span className="inline-flex items-center gap-1.5 text-primary/80">
                 <Globe className="h-3.5 w-3.5" />

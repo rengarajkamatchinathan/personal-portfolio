@@ -39,7 +39,7 @@ export default function Error({
             An unexpected error occurred while loading this page.
           </p>
           {error.message && (
-            <p className="text-sm text-muted-foreground font-mono bg-muted px-4 py-2 rounded mt-4">
+            <p className="text-sm text-muted-foreground bg-muted px-4 py-2 rounded mt-4">
               {error.message}
             </p>
           )}

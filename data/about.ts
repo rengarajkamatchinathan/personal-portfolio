@@ -8,6 +8,7 @@ export const about = {
     "I enjoy breaking down great products to understand what makes them work, then applying those lessons to create better solutions. My biggest strength is learning and adapting quickly, no matter the technology or domain. Given the choice, I'll always take on the harder problem — the challenge of turning something that seems impossible into something that works is what keeps me motivated.",
     "No matter what the challenge is, I believe any problem in this world can be solved through humanity's greatest superpower: technology.",
   ],
+  portrait: { src: profile.avatar, alt: profile.fullName },
   facts: [
     { label: "role", value: profile.role },
     { label: "focus", value: "AI Agents · Cloud · Product" },
@@ -15,7 +16,7 @@ export const about = {
     { label: "location", value: profile.location },
     { label: "status", value: "Open to work" },
   ],
-  cta: { label: "read the full story", href: "/about" },
+  cta: { label: "Read the full story", href: "/about" },
   // /about page: hero lead + titled sub-sections, rendered in order.
   storyLead: `I'm ${profile.name} — grew up across Chennai and Thrissur, obsessed with computers since I was eight. Some kids collected cards; I collected questions about how stuff works. Phones, games, websites, whatever. So when it was time to pick a degree, Computer Science at Panimalar Engineering College wasn't a decision — it was a formality.`,
   storySections: [

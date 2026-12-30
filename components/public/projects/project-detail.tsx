@@ -61,7 +61,7 @@ export function ProjectDetail({ project }: { project: Project }) {
             className={cn("mb-4 flex flex-wrap items-center gap-3 opacity-0", isVisible && "animate-fade-in-up")}
             style={{ animationDelay: "100ms" }}
           >
-            {meta && <span className="font-mono text-xs text-muted-foreground">{meta}</span>}
+            {meta && <span className="text-xs text-muted-foreground">{meta}</span>}
             <span className="flex items-center gap-2">
               <span
                 className={cn(
@@ -71,7 +71,7 @@ export function ProjectDetail({ project }: { project: Project }) {
                   project.status === "archived" && "bg-muted-foreground",
                 )}
               />
-              <span className="font-mono text-xs text-muted-foreground">{project.status}</span>
+              <span className="text-xs text-muted-foreground">{project.status}</span>
             </span>
           </div>
 
@@ -105,7 +105,7 @@ export function ProjectDetail({ project }: { project: Project }) {
             {project.tags.map((tag) => (
               <span
                 key={tag}
-                className="rounded-md border border-border/80 bg-secondary/60 px-2.5 py-1 font-mono text-xs text-secondary-foreground"
+                className="rounded-md border border-border/80 bg-secondary/60 px-2.5 py-1 text-xs text-secondary-foreground"
               >
                 {tag}
               </span>
@@ -123,7 +123,7 @@ export function ProjectDetail({ project }: { project: Project }) {
                   href={project.live}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group/link inline-flex items-center gap-2 rounded-lg border border-primary/40 bg-primary/10 px-4 py-2 font-mono text-sm text-primary transition-all duration-300 hover:border-primary hover:bg-primary/20"
+                  className="group/link inline-flex items-center gap-2 rounded-lg border border-primary/40 bg-primary/10 px-4 py-2 text-sm text-primary transition-all duration-300 hover:border-primary hover:bg-primary/20"
                 >
                   <ExternalLink className="h-4 w-4 transition-transform group-hover/link:scale-110 group-hover/link:rotate-12" />
                   <span>Live demo</span>
@@ -134,14 +134,14 @@ export function ProjectDetail({ project }: { project: Project }) {
                   href={project.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group/link inline-flex items-center gap-2 rounded-lg border border-border bg-card/50 px-4 py-2 font-mono text-sm text-muted-foreground transition-all duration-300 hover:border-foreground/40 hover:text-foreground"
+                  className="group/link inline-flex items-center gap-2 rounded-lg border border-border bg-card/50 px-4 py-2 text-sm text-muted-foreground transition-all duration-300 hover:border-foreground/40 hover:text-foreground"
                 >
                   <Github className="h-4 w-4 transition-transform group-hover/link:scale-110" />
                   <span>Source</span>
                 </a>
               )}
               {project.repoType === "private" && !project.github && (
-                <span className="inline-flex items-center gap-2 rounded-lg border border-dashed border-border/70 px-4 py-2 font-mono text-sm text-muted-foreground">
+                <span className="inline-flex items-center gap-2 rounded-lg border border-dashed border-border/70 px-4 py-2 text-sm text-muted-foreground">
                   <Github className="h-4 w-4" />
                   Private repo
                 </span>
@@ -157,8 +157,8 @@ export function ProjectDetail({ project }: { project: Project }) {
           {shots.length > 0 ? (
             <>
               <div className="mb-6 flex items-baseline gap-3">
-                <span className="font-mono text-xs uppercase tracking-wider text-primary">Screenshots</span>
-                <span className="font-mono text-xs text-muted-foreground">
+                <span className="text-xs uppercase tracking-wider text-primary">Screenshots</span>
+                <span className="text-xs text-muted-foreground">
                   {shots.length} {shots.length === 1 ? "image" : "images"}
                 </span>
               </div>
@@ -169,7 +169,7 @@ export function ProjectDetail({ project }: { project: Project }) {
                     key={src + i}
                     type="button"
                     onClick={() => setActiveIndex(i)}
-                    className="group block w-full overflow-hidden rounded-xl border border-border/60 bg-secondary/30 transition-all duration-300 hover:border-primary/40 break-inside-avoid"
+                    className="group block w-full overflow-hidden rounded-2xl border border-border/60 bg-secondary/30 transition-all duration-300 hover:border-primary/40 break-inside-avoid"
                     aria-label={`Open screenshot ${i + 1}`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -184,13 +184,13 @@ export function ProjectDetail({ project }: { project: Project }) {
               </div>
             </>
           ) : (
-            <p className="font-mono text-sm text-muted-foreground">Screenshots coming soon.</p>
+            <p className="text-sm text-muted-foreground">Screenshots coming soon.</p>
           )}
 
           <div className="mt-12 border-t border-border/30 pt-8">
             <Link
               href="/projects"
-              className="group inline-flex items-center gap-2 font-mono text-sm text-primary transition-colors hover:text-foreground"
+              className="group inline-flex items-center gap-2 text-sm text-primary transition-colors hover:text-foreground"
             >
               <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
               <span className="underline-animate">all projects</span>
@@ -252,7 +252,7 @@ export function ProjectDetail({ project }: { project: Project }) {
             className="max-h-[88vh] max-w-[92vw] rounded-lg border border-border/60 object-contain shadow-2xl"
           />
 
-          <span className="absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full border border-border bg-card/80 px-3 py-1 font-mono text-xs text-muted-foreground">
+          <span className="absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full border border-border bg-card/80 px-3 py-1 text-xs text-muted-foreground">
             {activeIndex + 1} / {shots.length}
           </span>
         </div>

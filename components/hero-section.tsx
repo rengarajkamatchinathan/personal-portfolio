@@ -1,122 +1,96 @@
 "use client"
 
-import Link from "next/link"
 import { useEffect, useState } from "react"
+import { ChevronDown } from "lucide-react"
+import { BrandGlyph } from "@/components/brand-glyph"
+import { ArrowCta, PrimaryCta } from "@/components/cta"
+import { HeroArt } from "@/components/hero-art"
+import { SectionEyebrow } from "@/components/section-eyebrow"
 import { hero } from "@/data/hero"
 
-export function HeroSection() {
-  const [currentRole, setCurrentRole] = useState(0)
-  const [displayText, setDisplayText] = useState("")
-  const [isDeleting, setIsDeleting] = useState(false)
+const TYPE_MS = 90
+const DELETE_MS = 45
+const HOLD_MS = 2200
+
+// Types and deletes each role in turn; stays on the first with reduced motion.
+function useTypedRole() {
+  const [role, setRole] = useState(0)
+  const [length, setLength] = useState<number>(hero.roles[0].length)
+  const [deleting, setDeleting] = useState(false)
+  const text = hero.roles[role]
 
   useEffect(() => {
-    const targetText = hero.roles[currentRole]
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const atEnd = !deleting && length === text.length
     const timeout = setTimeout(
       () => {
-        if (!isDeleting) {
-          if (displayText.length < targetText.length) {
-            setDisplayText(targetText.slice(0, displayText.length + 1))
-          } else {
-            setTimeout(() => setIsDeleting(true), 2000)
-          }
-        } else {
-          if (displayText.length > 0) {
-            setDisplayText(displayText.slice(0, -1))
-          } else {
-            setIsDeleting(false)
-            setCurrentRole((prev) => (prev + 1) % hero.roles.length)
-          }
+        if (atEnd) setDeleting(true)
+        else if (!deleting) setLength(length + 1)
+        else if (length > 0) setLength(length - 1)
+        else {
+          setDeleting(false)
+          setRole((role + 1) % hero.roles.length)
         }
       },
-      isDeleting ? 50 : 100,
+      atEnd ? HOLD_MS : deleting ? DELETE_MS : TYPE_MS,
     )
     return () => clearTimeout(timeout)
-  }, [displayText, isDeleting, currentRole])
+  }, [role, length, deleting, text])
+
+  return text.slice(0, length)
+}
+
+export function HeroSection() {
+  const typed = useTypedRole()
 
   return (
-    <section className="relative px-4 sm:px-6 pt-28 sm:pt-36 pb-16 sm:pb-24">
-      <div className="mx-auto max-w-7xl">
-        <div className="grid gap-12 lg:grid-cols-2 lg:gap-20 lg:items-center lg:min-h-[70vh]">
-          {/* Left column - Text */}
-          <div className="space-y-8 sm:space-y-10">
-            <div className="space-y-3 animate-fade-in-up">
-              <p className="font-mono text-xs uppercase tracking-[0.25em] sm:tracking-[0.35em] text-primary">
-                {hero.eyebrow}
-              </p>
-              <h1 className="text-3xl font-bold tracking-tight sm:text-3xl lg:text-4xl text-balance">
-                {hero.headlineLead}
-                <br />
-                <span
-                  className="inline-block whitespace-nowrap bg-gradient-to-l from-primary/50 to-accent text-transparent bg-clip-text typing-cursor"
-                >
-                  {displayText}
-                </span>
-              </h1>
-            </div>
+    <section className="stage-dark relative flex min-h-svh flex-col overflow-hidden px-4 pb-8 pt-32 sm:px-6 lg:pt-36">
+      <HeroArt />
 
-            <p className="max-w-lg text-base sm:text-lg leading-relaxed text-muted-foreground animate-fade-in-up stagger-2">
-              {hero.description.lead}
-              <span className="text-foreground font-medium">{hero.description.highlight}</span>
-              {hero.description.tail}
-            </p>
+      <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center">
+        <div className="animate-fade-in-up">
+          <SectionEyebrow path={hero.eyebrow} />
+          <h1 className="hero-title mt-8">
+            <span className="hero-title-fade">{hero.headlineLead}</span>
+            <span className="sr-only"> {hero.roles[0]}</span>
+            <span aria-hidden="true" className="typing-cursor block whitespace-nowrap">
+              {typed}
+            </span>
+          </h1>
+        </div>
 
-            <div className="flex flex-col sm:flex-row gap-4 animate-fade-in-up stagger-3">
-              <a
-                href={hero.ctas.primary.href}
-                className="group relative inline-flex items-center justify-center gap-3 overflow-hidden rounded-lg border border-primary bg-primary/10 px-7 py-4 sm:py-3.5 font-mono text-sm text-primary transition-all duration-500 hover:bg-primary hover:text-primary-foreground active:scale-[0.98]"
-              >
-                <span className="relative z-10">{hero.ctas.primary.label}</span>
-                <span className="relative z-10 transition-transform duration-300 group-hover:translate-x-1">→</span>
-                {/* Animated background */}
-                <span className="absolute inset-0 -translate-x-full bg-primary transition-transform duration-500 group-hover:translate-x-0" />
-              </a>
-              <Link
-                href={hero.ctas.secondary.href}
-                className="group inline-flex items-center justify-center gap-3 rounded-lg border border-border px-7 py-4 sm:py-3.5 font-mono text-sm text-muted-foreground transition-all duration-300 hover:border-foreground hover:text-foreground hover:bg-secondary/50 active:scale-[0.98]"
-              >
-                <span>{hero.ctas.secondary.label}</span>
-                <span className="opacity-0 -translate-x-2 transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-0">
-                  →
-                </span>
-              </Link>
-            </div>
+        <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted-foreground animate-fade-in-up stagger-2">
+          {hero.description}
+        </p>
+
+        <div className="mt-9 flex flex-wrap items-center gap-x-10 gap-y-5 animate-fade-in-up stagger-3">
+          <PrimaryCta href={hero.ctas.primary.href}>{hero.ctas.primary.label}</PrimaryCta>
+          <ArrowCta href={hero.ctas.secondary.href}>{hero.ctas.secondary.label}</ArrowCta>
+        </div>
+
+        <div className="mt-14 max-w-2xl animate-fade-in-up stagger-4 lg:mt-20">
+          <div className="flex items-center gap-6 text-sm uppercase tracking-wide text-muted-foreground">
+            <span className="shrink-0">{hero.stack.label}</span>
+            <span className="h-px flex-1 bg-foreground/30" />
           </div>
-
-          {/* Right column - Photo */}
-          <div className="flex justify-center lg:justify-end animate-scale-in stagger-4">
-            <div className="relative w-full max-w-60">
-              <div className="relative overflow-hidden rounded-xl border border-border bg-card/60 glass p-2 hover-lift">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={hero.portrait.src}
-                  alt={hero.portrait.alt}
-                  className="aspect-4/5 w-full rounded-lg object-cover transition-all duration-500 hover:saturate-150 hover:brightness-110"
-                />
-              </div>
-
-              <div className="absolute -right-3 -top-3 sm:-right-4 sm:-top-4 rounded-lg border border-primary/40 bg-primary/15 glass px-3 py-1.5 font-mono text-[11px] sm:text-xs text-primary animate-float">
-                <span className="flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
-                  {hero.badges.status}
-                </span>
-              </div>
-              <div
-                className="absolute -bottom-3 -left-3 sm:-bottom-4 sm:-left-4 rounded-lg border border-border bg-card glass px-3 py-1.5 font-mono text-[11px] sm:text-xs text-muted-foreground animate-float"
-                style={{ animationDelay: "1s" }}
-              >
-                {hero.badges.role}
-              </div>
-
-              <div className="absolute -z-10 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[140%] h-[140%] rounded-full bg-primary/5 blur-3xl" />
-            </div>
-          </div>
+          <ul className="mt-7 flex flex-wrap gap-x-10 gap-y-4 text-lg text-muted-foreground">
+            {hero.stack.items.map((name) => (
+              <li key={name} className="flex items-center gap-2.5 [&_svg]:h-5 [&_svg]:w-5">
+                <BrandGlyph name={name} />
+                {name}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 hidden lg:flex flex-col items-center gap-2 animate-fade-in stagger-6">
-        <span className="font-mono text-xs text-muted-foreground">scroll</span>
-        <div className="w-px h-12 bg-gradient-to-b from-primary/50 to-transparent animate-pulse" />
-      </div>
+      <a
+        href="#about"
+        className="relative mx-auto mt-10 flex flex-col items-center gap-2 text-xs uppercase tracking-[0.18em] text-muted-foreground transition-colors hover:text-foreground"
+      >
+        {hero.scrollLabel}
+        <ChevronDown className="h-4 w-4 animate-bounce text-primary motion-reduce:animate-none" />
+      </a>
     </section>
   )
 }

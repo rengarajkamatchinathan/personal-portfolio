@@ -34,7 +34,7 @@ export default function IntroductionPage() {
           <div className="space-y-6 sm:space-y-8">
             <div className="space-y-3">
               <SectionEyebrow path="intro" />
-              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl text-balance">
+              <h1 className="page-title text-balance">
                 Hi, I&apos;m{" "}
                 <span className="bg-gradient-to-l from-primary/50 to-accent text-transparent bg-clip-text">
                   {profile.name}
@@ -53,8 +53,8 @@ export default function IntroductionPage() {
       {/* How I work */}
       <section className="relative px-4 sm:px-6 py-12 sm:py-16">
         <div className="mx-auto max-w-4xl">
-          <div className="rounded-xl border border-border/60 bg-card/40 glass p-6 sm:p-10 space-y-6">
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">How I work</h2>
+          <div className="rounded-2xl border border-border/60 bg-card/40 glass p-6 sm:p-10 space-y-6">
+            <h2 className="text-2xl font-medium tracking-tight sm:text-3xl">How I work</h2>
             <div className="space-y-5 text-base sm:text-lg leading-relaxed text-muted-foreground">
               <p>
                 I like the whole pipeline. Frontend, backend, cloud, AI — I&apos;m happiest when I can own a problem from
@@ -78,17 +78,17 @@ export default function IntroductionPage() {
       <section className="relative px-4 sm:px-6 py-12 sm:py-16">
         <div className="mx-auto max-w-6xl">
           <div className="mb-10 space-y-3">
-            <p className="font-mono text-xs uppercase tracking-[0.25em] sm:tracking-[0.35em] text-primary">
+            <p className="text-xs uppercase tracking-[0.25em] sm:tracking-[0.35em] text-primary">
               What I build
             </p>
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Across the stack</h2>
+            <h2 className="text-2xl font-medium tracking-tight sm:text-3xl">Across the stack</h2>
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2">
             {focus.map((item) => (
               <div
                 key={item.title}
-                className="group rounded-xl border border-border/60 bg-card/40 glass p-6 transition-all duration-300 hover:border-primary/40 hover:bg-card/60"
+                className="group rounded-2xl border border-border/60 bg-card/40 glass p-6 transition-all duration-300 hover:border-primary/40 hover:bg-card/60"
               >
                 <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-lg border border-primary/30 bg-primary/10 text-primary transition-all duration-300 group-hover:border-primary group-hover:bg-primary/15">
                   <item.icon className="h-5 w-5" />

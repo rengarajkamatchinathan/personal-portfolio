@@ -9,7 +9,7 @@ import { themes, type ThemeColor } from "@/lib/themes"
 const STORAGE_KEY = "color-theme"
 
 export function ThemeChanger() {
-  const [currentTheme, setCurrentTheme] = useState<ThemeColor>("golden")
+  const [currentTheme, setCurrentTheme] = useState<ThemeColor>("emerald")
   const [isOpen, setIsOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
   const { resolvedTheme, systemTheme } = useTheme()
@@ -138,7 +138,7 @@ export function ThemeChanger() {
           className={cn(
             "absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap",
             "rounded-md bg-card border border-border px-2.5 py-1",
-            "font-mono text-[10px] text-muted-foreground",
+            "text-[10px] text-muted-foreground",
             "opacity-0 transition-all duration-200 pointer-events-none shadow-lg",
             "group-hover:opacity-100 group-hover:-bottom-9",
           )}
@@ -158,7 +158,7 @@ export function ThemeChanger() {
               "p-3 animate-fade-in",
             )}
           >
-            <div className="mb-2 font-mono text-xs text-muted-foreground uppercase tracking-wider">Select Theme</div>
+            <div className="mb-2 text-xs text-muted-foreground uppercase tracking-wider">Select Theme</div>
             <div className="space-y-1.5">
               {Object.entries(themes).map(([key, theme]) => (
                 <button
@@ -179,7 +179,7 @@ export function ThemeChanger() {
                   />
                   <span
                     className={cn(
-                      "font-mono text-sm flex-1 text-left",
+                      "text-sm flex-1 text-left",
                       currentTheme === key ? "text-foreground font-medium" : "text-muted-foreground",
                     )}
                   >
