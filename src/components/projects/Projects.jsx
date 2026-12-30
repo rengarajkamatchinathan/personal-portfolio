@@ -1,24 +1,34 @@
 import React, { useState } from 'react';
-import { projects, projectFilters } from "../../data/projects";
-import ProjectItems from "./ProjectItems";
-import './projects.css'
+import { projects, FEATURED_COUNT } from "../../data/projects";
+import ProjectCard from "./ProjectItems";
+
+// Keeps the full list open after visiting a project page and coming back
+let listWasOpen = false;
 
 const Projects = () => {
-    const [filter, setFilter] = useState("all");
-    const visible = projects.filter((project) => filter === "all" || project.status === filter);
+    const [showAll, setShowAll] = useState(listWasOpen);
+    const toggle = () => {
+        listWasOpen = !showAll;
+        setShowAll(listWasOpen);
+    };
 
     return (
-        <div>
-            <div className="project__filters">
-                {projectFilters.map((name) => (
-                    <span onClick={() => setFilter(name)}
-                        className={`${filter === name ? 'active__project' : ''} project__item`}
-                        key={name}>{name.replace("-", " ")}</span>
+        <div className="container">
+            <div className="project__featured">
+                {projects.slice(0, FEATURED_COUNT).map((project) => (
+                    <ProjectCard item={project} key={project.id} />
                 ))}
             </div>
-            <div className="project__container container grid">
-                {visible.map((project) => <ProjectItems item={project} key={project.id}/>)}
-            </div>
+            {showAll && (
+                <div className="project__more" id="more-projects">
+                    {projects.slice(FEATURED_COUNT).map((project) => (
+                        <ProjectCard item={project} small key={project.id} />
+                    ))}
+                </div>
+            )}
+            <button type="button" className="button project__toggle" aria-expanded={showAll} onClick={toggle}>
+                {showAll ? "Show fewer" : `Show all ${projects.length} projects`}
+            </button>
         </div>
     );
 }

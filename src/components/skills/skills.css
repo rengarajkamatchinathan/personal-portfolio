@@ -1,74 +1,173 @@
 .skills__container {
-    grid-template-columns: repeat(2, 350px);
-    gap: 2rem 3rem;
-    justify-content: center;
+    max-width: 1120px;
 }
 
-.skills__content {
-    background-color: var(--container-color);
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    padding: 2rem 4rem;
+/* The 1px gaps over a grey background draw the divider lines */
+.skills__panel {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    overflow: hidden;
+    background-color: rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(0, 0, 0, 0.12);
     border-radius: 1.25rem;
 }
 
-.skills__title {
-    font-size: var(--normal-font-size);
-    font-weight: var(--font-medium);
-    text-align: center;
+.skills__column {
+    position: relative;
+    background-color: var(--container-color);
+    padding: 2rem 1.75rem;
+}
+
+.skills__column::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(260px circle at var(--x, 50%) var(--y, 0), hsla(75, 46%, 51%, 0.18), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+}
+
+.skills__column:hover::before {
+    opacity: 1;
+}
+
+.skills__head {
+    position: relative;
     margin-bottom: var(--mb-1-5);
 }
 
-.skills__box {
+.skills__title {
+    font-size: var(--small-font-size);
+    font-weight: var(--font-bold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.skills__count {
+    font-size: var(--smaller-font-size);
+}
+
+.skills__list {
+    position: relative;
     display: grid;
-    grid-template-columns: repeat(2, max-content);
-    justify-content: center;
-    gap: 1rem 2.5rem;
+    row-gap: 1rem;
 }
 
-.skills__data {
+.skills__row {
     display: flex;
-    column-gap: 0.5rem;
+    align-items: center;
+    column-gap: 0.65rem;
+    margin-bottom: 0.6rem;
 }
 
-.skills svg {
-    font-size: 1rem;
-    color: var(--title-color);
+.skills__logo {
+    flex-shrink: 0;
+    font-size: 1.25rem;
+    color: var(--text-color);
 }
 
 .skills__name {
-    font-size: var(--normal-font-size);
+    flex: 1;
+    color: var(--title-color);
+    font-size: var(--small-font-size);
     font-weight: var(--font-medium);
-    line-height: 18px;
 }
 
-.skills__level {
+.skills__dots {
+    display: inline-flex;
+    column-gap: 3px;
+}
+
+.skills__dots i {
+    width: 8px;
+    height: 8px;
+    border: 1px solid var(--text-color);
+    border-radius: 50%;
+}
+
+.skills__dots .skills__dot-on {
+    background-color: var(--text-color);
+}
+
+.skills__track {
+    height: 4px;
+    overflow: hidden;
+    background-color: rgba(0, 0, 0, 0.06);
+    border-radius: 4px;
+}
+
+.skills__bar {
+    height: 100%;
+    background-color: var(--title-color);
+    border-radius: 4px;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.8s ease-out;
+}
+
+.skills__panel-visible .skills__bar {
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skills__bar {
+        transition: none;
+    }
+}
+
+.skills__bar-core {
+    background-color: var(--title-color-dark);
+}
+
+.skills__legend {
+    display: flex;
+    justify-content: center;
+    column-gap: 1.5rem;
+    margin-top: var(--mb-1-5);
     font-size: var(--smaller-font-size);
+}
+
+.skills__legend > span {
+    display: inline-flex;
+    align-items: center;
+    column-gap: 0.4rem;
+}
+
+/* The fifth group is short, so it runs along the bottom as a strip */
+@media screen and (min-width: 577px) {
+    .skills__column:nth-child(5) {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        column-gap: 3.5rem;
+    }
+
+    .skills__column:nth-child(5) .skills__head {
+        margin-bottom: 0;
+    }
+
+    .skills__column:nth-child(5) .skills__list {
+        flex: 1;
+        grid-template-columns: repeat(2, 1fr);
+        column-gap: 3.5rem;
+    }
 }
 
 /* BREAK POINTS */
 @media screen and (max-width: 992px) {
-   .skills__container {
-    grid-template-columns: max-content;
-    row-gap: 2rem;
-   }
+    .skills__panel {
+        grid-template-columns: repeat(2, 1fr);
+    }
 }
 
 @media screen and (max-width: 576px) {
-    .skills__container {
+    .skills__panel {
         grid-template-columns: 1fr;
     }
 
-    .skills__content {
-        padding: 1.5rem;
-    }
-}
-
-@media screen and (max-width: 350px) {
-    .skills__box {
-        column-gap: 1.25rem;
-    }
-
-    .skills__name {
-        font-size: var(--small-font-size);
+    .skills__column {
+        padding: 1.75rem 1.5rem;
     }
 }

@@ -1,21 +1,31 @@
 import { profile } from "./profile";
 // About section (homepage) + the longer story used on the /about page.
 export const about = {
-    heading: "A bit about me",
-    bio: [
-        `I've been obsessed with technology since I was a kid, so computer science was never really a choice — it was the natural path. What started as a passion became my profession, and today I build AI products from idea to production.`,
-        "I enjoy breaking down great products to understand what makes them work, then applying those lessons to create better solutions. My biggest strength is learning and adapting quickly, no matter the technology or domain. Given the choice, I'll always take on the harder problem — the challenge of turning something that seems impossible into something that works is what keeps me motivated.",
-        "No matter what the challenge is, I believe any problem in this world can be solved through humanity's greatest superpower: technology.",
-    ],
+    heading: "I take things apart to build them better.",
+    // Homepage bento cards
+    origin: {
+        title: "Obsessed with technology since I was a kid.",
+        text: "Computer science was never really a choice. What started as a passion became my profession, and today I build AI products from idea to production.",
+    },
+    firstCode: {
+        title: "My first code was a game mod.",
+        text: "I edited its skin and map files until the game was mine.",
+    },
+    habit: {
+        title: "Reverse-engineering great products",
+        text: "I break them down to see what makes them work, then use those lessons to build something better.",
+        layers: ["Interface", "Agents", "Services", "Data"], // top to bottom
+    },
+    work: {
+        title: profile.role,
+        text: "I learn and adapt fast, whatever the technology or domain.",
+        focus: ["AI Agents", "Cloud", "Product"],
+    },
+    experience: { value: "2+", label: "years of experience" },
+    base: { title: profile.location, text: "Where I'm based", status: "Open to work" },
+    belief: "I always pick the harder problem.",
     portrait: { src: profile.avatar, alt: profile.fullName },
-    facts: [
-        { label: "role", value: profile.role },
-        { label: "focus", value: "AI Agents · Cloud · Product" },
-        { label: "experience", value: "2+ years" },
-        { label: "location", value: profile.location },
-        { label: "status", value: "Open to work" },
-    ],
-    cta: { label: "Read the full story", href: "/about" },
+    cta: { label: "Read the full story", href: "#/story" },
     // /about page: hero lead + titled sub-sections, rendered in order.
     storyLead: `I'm ${profile.name} — grew up across Chennai and Thrissur, obsessed with computers since I was eight. Some kids collected cards; I collected questions about how stuff works. Phones, games, websites, whatever. So when it was time to pick a degree, Computer Science at Panimalar Engineering College wasn't a decision — it was a formality.`,
     storySections: [
@@ -69,7 +79,7 @@ export const about = {
         heading: "Standing on shoulders",
         columns: [
             {
-                title: "people i follow closely",
+                title: "People I follow closely",
                 items: [
                     {
                         name: "Sundar Pichai",
@@ -84,7 +94,7 @@ export const about = {
                 ],
             },
             {
-                title: "fictional characters",
+                title: "Fictional characters",
                 items: [
                     {
                         name: "Tony Stark",

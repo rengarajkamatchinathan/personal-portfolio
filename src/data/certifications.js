@@ -3,7 +3,8 @@
 export const certifications = [
     {
         id: "aws-saa",
-        name: "AWS Certified Cloud Practitioner (CLF-C02)",
+        name: "AWS Certified Cloud Practitioner",
+        code: "CLF-C02",
         issuer: "Amazon Web Services",
         year: "2026",
         short: "AWS",
@@ -12,7 +13,7 @@ export const certifications = [
     },
     {
         id: "az-900",
-        name: "AWS Academy Graduate - AWS Academy Introduction to Cloud Semester 1",
+        name: "AWS Academy Introduction to Cloud",
         issuer: "Amazon Web Services",
         year: "2023",
         short: "AWS",

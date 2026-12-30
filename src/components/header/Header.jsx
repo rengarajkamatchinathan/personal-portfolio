@@ -1,6 +1,8 @@
 import React, {useState} from "react";
 import './header.css';
-import { HiOutlineHome, HiOutlineUser, HiOutlineBadgeCheck, HiOutlineClipboardList, HiOutlinePhotograph, HiOutlineMail, HiX, HiOutlineMenu } from "react-icons/hi";
+import { HiOutlineHome, HiOutlineUser, HiOutlineBadgeCheck, HiOutlinePhotograph, HiOutlinePencilAlt, HiOutlineMail, HiX, HiOutlineMenu } from "react-icons/hi";
+import { profile } from "../../data/profile";
+import EncryptedLink from "../shared/EncryptedLink";
 
 
 const Header = () => {
@@ -16,44 +18,44 @@ const Header = () => {
     return(
         <header className="header">
             <nav className="nav container">
-                <a href="#home" className="nav__logo">Portfolio</a>
+                <EncryptedLink href="#home" className="nav__logo" text={profile.brand} />
                 <div className={Toggle ? "nav__menu show-menu" : "nav__menu"}>
                     <ul className="nav__list grid">
                         <li className="nav__item">
-                            <a href="#home" onClick={() => setActiveNav("#home")} 
+                            <EncryptedLink text="Home" href="#home" onClick={() => setActiveNav("#home")} 
                             className={activeNav === "#home" ? "nav__link active-link" : "nav__link"}>
-                                <HiOutlineHome className="nav__icon"/>Home
-                            </a>
+                                <HiOutlineHome className="nav__icon"/>
+                            </EncryptedLink>
                         </li>
                         <li className="nav__item">
-                            <a href="#about" onClick={() => setActiveNav("#about")} 
+                            <EncryptedLink text="About" href="#about" onClick={() => setActiveNav("#about")} 
                             className={activeNav === "#about" ? "nav__link active-link" : "nav__link"}>
-                                <HiOutlineUser className="nav__icon"/>About
-                            </a>
+                                <HiOutlineUser className="nav__icon"/>
+                            </EncryptedLink>
                         </li>
                         <li className="nav__item">
-                            <a href="#skills" onClick={() => setActiveNav("#skills")} 
+                            <EncryptedLink text="Skills" href="#skills" onClick={() => setActiveNav("#skills")} 
                             className={activeNav === "#skills" ? "nav__link active-link" : "nav__link"}>
-                                <HiOutlineBadgeCheck className="nav__icon"/>Skills
-                            </a>
+                                <HiOutlineBadgeCheck className="nav__icon"/>
+                            </EncryptedLink>
                         </li>
                         <li className="nav__item">
-                            <a href="#services" onClick={() => setActiveNav("#services")} 
-                            className={activeNav === "#services" ? "nav__link active-link" : "nav__link"}>
-                                <HiOutlineClipboardList className="nav__icon"/>Services
-                            </a>
-                        </li>
-                        <li className="nav__item">
-                            <a href="#portfolio" onClick={() => setActiveNav("#portfolio")} 
+                            <EncryptedLink text="Projects" href="#portfolio" onClick={() => setActiveNav("#portfolio")} 
                             className={activeNav === "#portfolio" ? "nav__link active-link" : "nav__link"}>
-                                <HiOutlinePhotograph className="nav__icon"/>Projects
-                            </a>
+                                <HiOutlinePhotograph className="nav__icon"/>
+                            </EncryptedLink>
                         </li>
                         <li className="nav__item">
-                            <a href="#contact" onClick={() => setActiveNav("#contact")} 
+                            <EncryptedLink text="Blog" href="#blog" onClick={() => setActiveNav("#blog")} 
+                            className={activeNav === "#blog" ? "nav__link active-link" : "nav__link"}>
+                                <HiOutlinePencilAlt className="nav__icon"/>
+                            </EncryptedLink>
+                        </li>
+                        <li className="nav__item">
+                            <EncryptedLink text="Contact" href="#contact" onClick={() => setActiveNav("#contact")} 
                             className={activeNav === "#contact" ? "nav__link active-link" : "nav__link"}>
-                                <HiOutlineMail className="nav__icon"/>Contact
-                            </a>
+                                <HiOutlineMail className="nav__icon"/>
+                            </EncryptedLink>
                         </li>
                     </ul>
                     <HiX className="nav__close" onClick={() => showMenu(!Toggle)} />

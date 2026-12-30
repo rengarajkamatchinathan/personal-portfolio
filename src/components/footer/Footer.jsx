@@ -1,32 +1,78 @@
 import React from 'react';
 import "./footer.css";
+import { FiArrowRight } from "react-icons/fi";
 import { socialLinks } from "../home/Social";
 import { profile } from "../../data/profile";
+
+const linkGroups = [
+    {
+        title: "General",
+        links: [
+            { label: "Home", href: "#home" },
+            { label: "About", href: "#about" },
+            { label: "My story", href: "#/story" },
+            { label: "Blog", href: "#blog" },
+            { label: "Projects", href: "#portfolio" },
+        ],
+    },
+    {
+        title: "Specifics",
+        links: [
+            { label: "Skills", href: "#skills" },
+            { label: "Experience", href: "#experience" },
+            { label: "Certifications", href: "#certifications" },
+            { label: "Contact", href: "#contact" },
+        ],
+    },
+    {
+        title: "Extra",
+        links: [
+            { label: "GitHub", href: profile.github, external: true },
+            { label: "LinkedIn", href: profile.linkedin, external: true },
+            { label: "LeetCode", href: profile.leetcode, external: true },
+        ],
+    },
+];
+
+const newTab = { target: "_blank", rel: "noreferrer" };
 
 const Footer = () => {
   return (
     <footer className="footer">
-        <div className="footer__container container">
-            <h1 className="footer__title">{profile.brand}</h1>
-            <ul className="footer__list">
-                <li>
-                    <a href="#about" className="footer__link">About</a>
-                </li>
-                <li>
-                    <a href="#portfolio" className="footer__link">Projects</a>
-                </li>
-                <li>
-                    <a href="#certifications" className="footer__link">Certifications</a>
-                </li>
-            </ul>
-            <div className="footer__social">
-                {socialLinks.map(({ label, href, Icon }) => (
-                    <a key={label} href={href} aria-label={label} className="home__social-icon" target="_blank" rel="noreferrer">
-                        <Icon />
+        <div className="container">
+            <div className="footer__main">
+                <div>
+                    <h2 className="footer__title">Have a hard problem?</h2>
+                    <p className="footer__text">I always pick the harder one. Tell me what you're building.</p>
+                    <a href={`mailto:${profile.email}`} className="footer__button">
+                        Email me <FiArrowRight aria-hidden="true" />
                     </a>
-                ))}
+                </div>
+                <nav className="footer__columns" aria-label="Footer">
+                    {linkGroups.map(({ title, links }) => (
+                        <div key={title}>
+                            <h3 className="footer__heading">{title}</h3>
+                            <ul>
+                                {links.map(({ label, href, external }) => (
+                                    <li key={label}>
+                                        <a href={href} className="footer__link" {...(external && newTab)}>{label}</a>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    ))}
+                </nav>
             </div>
-            <span className="footer__copy"></span>
+            <div className="footer__bottom">
+                <span className="footer__copy">© {new Date().getFullYear()} {profile.brand}</span>
+                <div className="footer__social">
+                    {socialLinks.map(({ label, href, Icon }) => (
+                        <a key={label} href={href} aria-label={label} className="footer__social-link" {...newTab}>
+                            <Icon />
+                        </a>
+                    ))}
+                </div>
+            </div>
         </div>
     </footer>
   );

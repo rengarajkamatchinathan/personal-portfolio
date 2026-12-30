@@ -1,25 +1,37 @@
 import React from "react";
 import "./certifications.css";
-import { HiOutlineArrowSmRight } from "react-icons/hi";
 import { certifications } from "../../data/certifications";
+
+// Newest first
+const sorted = [...certifications].sort((a, b) => b.year - a.year);
 
 const Certifications = () => {
     return (
         <section className="certifications section" id="certifications">
-            <h2 className="section__title">Certifications</h2>
-            <span className="section__subtitle">Credentials I've earned along the way</span>
-
-            <div className="certifications__container container grid">
-                {certifications.map(({ id, name, issuer, year, logo, url }) => (
-                    <div className="certifications__card" key={id}>
-                        <img src={process.env.PUBLIC_URL + logo} alt="" className="certifications__logo" />
-                        <h3 className="certifications__name">{name}</h3>
-                        <span className="certifications__issuer">{issuer} · {year}</span>
-                        <a href={url} className="services__button" target="_blank" rel="noreferrer">
-                            Verify <HiOutlineArrowSmRight className="services__button-icon" />
+            <div className="container">
+                <p className="section__label">Certifications</p>
+                <h2 className="certifications__heading">What I'm certified in</h2>
+                <div className="certifications__grid">
+                    {sorted.map(({ id, name, issuer, code, year, logo, url }) => (
+                        <a
+                            href={url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="certifications__card"
+                            key={id}
+                        >
+                            <span className="certifications__top">
+                                <span className="certifications__logo">
+                                    <img src={process.env.PUBLIC_URL + logo} alt="" />
+                                </span>
+                                <span>{year}</span>
+                            </span>
+                            <h3>{name}</h3>
+                            <span className="certifications__issuer">{issuer}{code && <> · <span className="certifications__code">{code}</span></>}</span>
+                            <span className="certifications__verify">Verify <span aria-hidden="true">↗</span></span>
                         </a>
-                    </div>
-                ))}
+                    ))}
+                </div>
             </div>
         </section>
     );

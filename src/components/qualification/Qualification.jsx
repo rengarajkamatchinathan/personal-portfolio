@@ -1,65 +1,91 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import "./qualification.css";
-import { HiOutlineCalendar } from "react-icons/hi";
 import { experience } from "../../data/experience";
 import { education } from "../../data/education";
 
+const BEAM_AT = 0.55; // the beam reaches this far down the screen
+
+// "2024-08" → [2024, 8]
+const parse = (iso) => iso.split("-").map(Number);
+
 // "2024-08" → "Aug 2024"
 const monthLabel = (iso) => {
-    const [year, month] = iso.split("-").map(Number);
+    const [year, month] = parse(iso);
     return new Date(year, month - 1, 1).toLocaleString("en-US", { month: "short", year: "numeric" });
+};
+
+const plural = (n, unit) => (n ? `${n} ${unit}${n > 1 ? "s" : ""}` : "");
+
+// Counts both the first and last month; an entry without an end runs until today.
+const duration = (start, end) => {
+    const now = new Date();
+    const [startYear, startMonth] = parse(start);
+    const [endYear, endMonth] = end ? parse(end) : [now.getFullYear(), now.getMonth() + 1];
+    const months = (endYear - startYear) * 12 + endMonth - startMonth + 1;
+    return [plural(Math.floor(months / 12), "year"), plural(months % 12, "month")].filter(Boolean).join(" ");
 };
 
 const entries = [
     ...experience.map((job) => ({
-        id: job.id,
+        ...job,
         title: job.role,
         subtitle: [job.company, job.location].filter(Boolean).join(" · "),
-        period: `${monthLabel(job.start)} - ${job.end ? monthLabel(job.end) : "Present"}`,
-        points: job.highlights || [],
     })),
-    ...education.map((edu) => ({
-        id: edu.id,
-        title: edu.degree,
-        subtitle: edu.institution,
-        period: edu.period.replace("—", "-"),
-        points: edu.detail ? [edu.detail] : [],
-    })),
+    ...education.map((edu) => ({ ...edu, title: edu.degree, subtitle: edu.institution })),
 ];
 
-const Entry = ({ title, subtitle, period, points }) => (
-    <div className="qualification__entry">
-        <h3 className="qualification__title">{title}</h3>
-        <span className="qualification__subtitle">{subtitle}</span>
-        <div className="qualification__calendar">
-            <HiOutlineCalendar className="qualification__calendar-icon" /> {period}
-        </div>
-        <ul className="qualification__points">
-            {points.map((point) => <li key={point}>{point}</li>)}
-        </ul>
-    </div>
-);
-
 const Qualification = () => {
+    const timelineRef = useRef(null);
+    const beamRef = useRef(null);
+    const [reached, setReached] = useState(1); // entries the beam has passed
+
+    useEffect(() => {
+        const update = () => {
+            const line = window.innerHeight * BEAM_AT;
+            const { top, height } = timelineRef.current.getBoundingClientRect();
+            beamRef.current.style.transform = `scaleY(${Math.min(1, Math.max(0.04, (line - top) / height))})`;
+            const passed = [...timelineRef.current.querySelectorAll(".qualification__dot")]
+                .filter((dot) => dot.getBoundingClientRect().top < line).length;
+            setReached(Math.max(1, passed));
+        };
+        update();
+        window.addEventListener("scroll", update, { passive: true });
+        window.addEventListener("resize", update);
+        return () => {
+            window.removeEventListener("scroll", update);
+            window.removeEventListener("resize", update);
+        };
+    }, []);
+
     return (
         <section className="qualification section" id="experience">
-            <h2 className="section__title">Experience & Education</h2>
-            <span className="section__subtitle">My Journey</span>
-
-            <div className="qualification__container container">
-                <div className="qualification__sections">
-                    <div className="qualification__content qualification__content-active">
-                        {entries.map((entry, index) => (
-                            <div className="qualification__data" key={entry.id}>
-                                {index % 2 === 0 ? <Entry {...entry} /> : <div></div>}
-                                <div>
-                                    <span className="qualification__rounder"></span>
-                                    <span className="qualification__line"></span>
-                                </div>
-                                {index % 2 === 1 ? <Entry {...entry} /> : <div></div>}
+            <div className="container">
+                <p className="section__label">Experience</p>
+                <h2 className="qualification__heading">Where I've worked and studied</h2>
+                <div className="qualification__timeline" ref={timelineRef}>
+                    <div className="qualification__rail"><div className="qualification__beam" ref={beamRef}></div></div>
+                    {entries.map(({ id, title, subtitle, start, end, highlights, mainTags }, index) => (
+                        <div className={`qualification__entry ${index < reached ? "qualification__entry--on" : ""}`} key={id}>
+                            <div className="qualification__when">
+                                <strong>{monthLabel(start)} – {end ? monthLabel(end) : "Present"}</strong>
+                                <span>{duration(start, end)}</span>
+                                {!end && <span className="qualification__current">Current role</span>}
                             </div>
-                        ))}
-                    </div>
+                            <span className="qualification__dot"></span>
+                            <div className="qualification__card">
+                                <h3>{title}</h3>
+                                <p className="qualification__place">{subtitle}</p>
+                                <ul className="qualification__points">
+                                    {highlights.map((point) => <li key={point}>{point}</li>)}
+                                </ul>
+                                {mainTags && (
+                                    <ul className="qualification__tags">
+                                        {mainTags.map((tag) => <li key={tag}>{tag}</li>)}
+                                    </ul>
+                                )}
+                            </div>
+                        </div>
+                    ))}
                 </div>
             </div>
         </section>

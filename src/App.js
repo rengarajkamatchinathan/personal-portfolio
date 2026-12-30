@@ -1,10 +1,10 @@
-import { useLayoutEffect, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import './App.css';
+import './components/shared/modal.css';
 import Header from './components/header/Header';
 import Home from './components/home/Home';
 import About from './components/about/About';
 import Skills from './components/skills/Skills';
-import Services from './components/services/Services';
 import Qualification from './components/qualification/Qualification';
 import Certifications from './components/certifications/Certifications';
 import Contact from './components/contact/Contact';
@@ -12,39 +12,66 @@ import Footer from './components/footer/Footer';
 import ScrollUp from './components/scrollup/ScrollUp';
 import Story from './components/story/Story';
 import Portfolio from './components/projects/Portfolio';
+import Blog from './components/blog/Blog';
+import BlogPost from './components/blog/BlogPost';
+import ProjectPage from './components/projects/ProjectPage';
+import { blogPosts } from './data/blog';
+import { projects } from './data/projects';
 
 const STORY_HASH = '#/story';
+const BLOG_HASH = '#/blog/';
+const PROJECT_HASH = '#/projects/';
+
+// The separate page the URL points to, or null for the home page
+const getPage = () => {
+  const { hash } = window.location;
+  if (hash === STORY_HASH) return STORY_HASH;
+  const isPost = blogPosts.some(({ slug }) => hash === BLOG_HASH + slug);
+  const isProject = projects.some(({ id }) => hash === PROJECT_HASH + id);
+  return isPost || isProject ? hash : null;
+};
 
 const App = () => {
-  const [showStory, setShowStory] = useState(window.location.hash === STORY_HASH);
+  const [page, setPage] = useState(getPage);
+  const previousPage = useRef(page);
+  const post = blogPosts.find(({ slug }) => page === BLOG_HASH + slug);
+  const project = projects.find(({ id }) => page === PROJECT_HASH + id);
 
   useLayoutEffect(() => {
-    const onHashChange = () => setShowStory(window.location.hash === STORY_HASH);
+    const onHashChange = () => setPage(getPage());
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
-  // After swapping pages, start the story at the top, or jump to the linked home section
+  // After swapping pages, start the new page at the top, or jump to the linked home section.
+  // The browser's back button can return to a URL with no section, so posts and projects
+  // fall back to their own list.
   useLayoutEffect(() => {
-    const id = window.location.hash.slice(1);
-    const target = !showStory && id ? document.getElementById(id) : null;
+    const cameFrom = previousPage.current || '';
+    const listId = (cameFrom.startsWith(BLOG_HASH) && 'blog') || (cameFrom.startsWith(PROJECT_HASH) && 'portfolio') || '';
+    previousPage.current = page;
+    const id = window.location.hash.slice(1) || listId;
+    const target = !page && id ? document.getElementById(id) : null;
     if (target) target.scrollIntoView({ behavior: 'instant' });
     else window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [showStory]);
+  }, [page]);
 
   return (
     <>
       <Header/>
       <main className='main'>
-        {showStory ? <Story /> : (
+        {page === STORY_HASH && <Story />}
+        {post && <BlogPost post={post} />}
+        {project && <ProjectPage project={project} key={project.id} />}
+        {!page && (
           <>
             <Home />
             <About />
             <Skills />
-            <Services />
             <Qualification />
             <Portfolio />
             <Certifications />
+            <Blog />
             <Contact />
           </>
         )}
