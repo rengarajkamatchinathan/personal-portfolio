@@ -1,22 +1,23 @@
 import React from 'react';
+import { profile } from "../../data/profile";
 
 const Data = () => {
   return (
     <div className="home__data">
         <h1 className="home__title">
-            Rengaraj K
+            {profile.brand}
         </h1>
         <h3 className="home__subtitle">
-            Fullstack Developer + AI
+            {profile.role}
         </h3>
         <p className="home__description">
-            Solve any problems with technology
+            {profile.tagline}. I build AI products from idea to production.
         </p>
 
         <a href="#contact" className="button button--flex">
             Say Hello
             <svg
-                class="button__icon"
+                className="button__icon"
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"
                 height="24"

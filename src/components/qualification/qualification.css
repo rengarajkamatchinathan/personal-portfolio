@@ -31,7 +31,7 @@
 
 .qualification__sections {
     display: grid;
-    grid-template-columns: 0.5fr;
+    grid-template-columns: 1fr;
     justify-content: center;
 }
 
@@ -62,6 +62,13 @@
 
 .qualification__calendar {
     font-size: var(--small-font-size);
+}
+
+.qualification__points {
+    font-size: var(--small-font-size);
+    margin: var(--mb-0-5) 0 var(--mb-2);
+    padding-left: 1rem;
+    list-style: disc;
 }
 
 .qualification__rounder {
@@ -108,5 +115,20 @@
 @media screen and (max-width: 350px) {
     .qualification__data {
         gap: 0.5rem;
+    }
+}
+
+/* Phones: single column, timeline on the left */
+@media screen and (max-width: 576px) {
+    .qualification__data {
+        grid-template-columns: max-content 1fr;
+    }
+
+    .qualification__data > div:empty {
+        display: none;
+    }
+
+    .qualification__entry {
+        order: 1;
     }
 }

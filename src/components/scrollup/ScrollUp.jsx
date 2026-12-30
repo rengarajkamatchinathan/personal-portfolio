@@ -10,7 +10,7 @@ const ScrollUp = () => {
     });
   
     return (
-    <a href="#" className="scrollup"><HiOutlineArrowSmUp className="scrollup__icon"/></a>
+    <a href="#home" className="scrollup" aria-label="Scroll to top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0 }); }}><HiOutlineArrowSmUp className="scrollup__icon"/></a>
   );
 }
 

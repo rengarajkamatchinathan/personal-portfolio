@@ -128,3 +128,40 @@
     margin-bottom: var(--mb-1);
 }
 
+
+
+/* Placeholder cover for projects without screenshots */
+.project__img-empty {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    max-width: 100%;
+    background-color: var(--body-color);
+    color: var(--title-color);
+    font-weight: var(--font-medium);
+}
+
+.project__card .project__img {
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+}
+
+.project__modal-content {
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.project__modal-content .services__modal-info {
+    overflow-wrap: anywhere;
+}
+
+.project__slider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.project__slider svg {
+    cursor: pointer;
+    flex-shrink: 0;
+}

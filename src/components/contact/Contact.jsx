@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import "./contact.css";
 import { HiOutlineMail, HiOutlineArrowSmRight } from "react-icons/hi"
 import emailjs from '@emailjs/browser';
+import { profile } from "../../data/profile";
 
 const Contact = () => {
     const form = useRef();
@@ -9,7 +10,6 @@ const Contact = () => {
     const sendEmail = (e) => {
         e.preventDefault();
     
-        console.log('form=',form.current)
         emailjs.sendForm('service_wujfppt', 'template_6wizudt', form.current, '0mkOsld4uolZ3enJe')
         e.target.reset();
     };
@@ -28,9 +28,9 @@ const Contact = () => {
                         <HiOutlineMail className="contact__card-icon" />
                         
                         <h3 className="contact__card-title">Email</h3>
-                        <span className="contact__card-data">rengaraj02k@gmail.com</span>
+                        <span className="contact__card-data">{profile.email}</span>
                         
-                        <a href="mailto:cyphersylph@gmail.com" className="contact__button">
+                        <a href={`mailto:${profile.email}`} className="contact__button">
                             Write Me{" "} 
                             <HiOutlineArrowSmRight className="contact__button-icon" />
                         </a>
@@ -60,7 +60,7 @@ const Contact = () => {
                     <button href="#contact" className="button button--flex">
                         Send Message
                         <svg
-                            class="button__icon"
+                            className="button__icon"
                             xmlns="http://www.w3.org/2000/svg"
                             width="24"
                             height="24"

@@ -1,0 +1,77 @@
+.story__container {
+    max-width: 768px;
+}
+
+.story__back {
+    display: inline-flex;
+    align-items: center;
+    column-gap: 0.25rem;
+    color: var(--title-color);
+    font-size: var(--small-font-size);
+    margin-bottom: var(--mb-2);
+}
+
+.story__back:hover {
+    color: var(--title-color-dark);
+}
+
+.story__heading {
+    font-size: var(--h1-font-size);
+    margin-bottom: var(--mb-1);
+}
+
+.story__lead {
+    font-size: var(--h3-font-size);
+    line-height: 1.7;
+    margin-bottom: var(--mb-3);
+}
+
+.story__section {
+    display: grid;
+    row-gap: 1rem;
+    line-height: 1.8;
+    padding-top: var(--mb-2-5);
+    margin-bottom: var(--mb-2-5);
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.story__title {
+    font-size: var(--h2-font-size);
+}
+
+.story__influences .story__title {
+    margin-bottom: var(--mb-1-5);
+}
+
+.story__columns {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.story__card {
+    background-color: var(--container-color);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 1.25rem;
+    padding: 1.5rem;
+}
+
+.story__card-title {
+    font-size: var(--small-font-size);
+    font-weight: var(--font-medium);
+    text-transform: capitalize;
+    color: var(--text-color);
+}
+
+.story__person {
+    margin-top: var(--mb-1-5);
+}
+
+.story__person p {
+    font-size: var(--small-font-size);
+    margin-top: var(--mb-0-25);
+}
+
+@media screen and (max-width: 768px) {
+    .story__columns {
+        grid-template-columns: 1fr;
+    }
+}

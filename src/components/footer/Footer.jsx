@@ -1,12 +1,13 @@
 import React from 'react';
 import "./footer.css";
-import { FiInstagram , FiGithub, FiLinkedin} from "react-icons/fi";
+import { socialLinks } from "../home/Social";
+import { profile } from "../../data/profile";
 
 const Footer = () => {
   return (
     <footer className="footer">
         <div className="footer__container container">
-            <h1 className="footer__title">Rengaraj K</h1>
+            <h1 className="footer__title">{profile.brand}</h1>
             <ul className="footer__list">
                 <li>
                     <a href="#about" className="footer__link">About</a>
@@ -15,19 +16,15 @@ const Footer = () => {
                     <a href="#portfolio" className="footer__link">Projects</a>
                 </li>
                 <li>
-                    <a href="#testimonials" className="footer__link">Testimonials</a>
+                    <a href="#certifications" className="footer__link">Certifications</a>
                 </li>
             </ul>
             <div className="footer__social">
-                <a href="https://www.instagram.com/rengarajkamatchinathan/" className="home__social-icon" target="_blank" rel="noreferrer">
-                    <FiInstagram />
-                </a>
-                <a href="https://github.com/rengarajkamatchinathan" className="home__social-icon" target="_blank" rel="noreferrer">
-                    <FiGithub />
-                </a>
-                <a href="https://www.linkedin.com/in/rengarajkamatchinathan/" className="home__social-icon" target="_blank" rel="noreferrer" >
-                    <FiLinkedin />
-                </a>    
+                {socialLinks.map(({ label, href, Icon }) => (
+                    <a key={label} href={href} aria-label={label} className="home__social-icon" target="_blank" rel="noreferrer">
+                        <Icon />
+                    </a>
+                ))}
             </div>
             <span className="footer__copy"></span>
         </div>

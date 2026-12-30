@@ -1,5 +1,5 @@
 .services__container {
-    grid-template-columns: repeat(3, 270px);
+    grid-template-columns: repeat(4, 1fr);
     justify-content: center;
     column-gap: 1.8rem;
 }
@@ -120,7 +120,8 @@
 /* BREAK POINTS */
 @media screen and (max-width: 992px) {
     .services__container {
-        grid-template-columns: repeat(3, 218px);
+        grid-template-columns: repeat(2, 270px);
+    row-gap: 1.8rem;
     }
 }
 
@@ -158,3 +159,15 @@
    }
 }
 
+
+
+.services__modal-icon {
+    flex-shrink: 0;
+}
+
+@media screen and (max-width: 576px) {
+    .services__container {
+        grid-template-columns: 1fr;
+        row-gap: 1rem;
+    }
+}

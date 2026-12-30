@@ -1,0 +1,36 @@
+.certifications__container {
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 1.5rem;
+}
+
+.certifications__card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    background-color: var(--container-color);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 1rem;
+    padding: 1.5rem;
+}
+
+.certifications__logo {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    margin-bottom: var(--mb-1);
+}
+
+.certifications__name {
+    font-size: var(--normal-font-size);
+    font-weight: var(--font-medium);
+    margin-bottom: var(--mb-0-25);
+}
+
+.certifications__issuer {
+    font-size: var(--smaller-font-size);
+    margin-bottom: var(--mb-1);
+}
+
+.certifications__card .services__button {
+    margin-top: auto;
+}
