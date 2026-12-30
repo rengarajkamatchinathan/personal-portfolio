@@ -1,4 +1,5 @@
 import React from "react";
+import RevealHeading from "../shared/RevealHeading";
 import "./certifications.css";
 import { certifications } from "../../data/certifications";
 
@@ -10,7 +11,7 @@ const Certifications = () => {
         <section className="certifications section" id="certifications">
             <div className="container">
                 <p className="section__label">Certifications</p>
-                <h2 className="certifications__heading">What I'm certified in</h2>
+                <RevealHeading className="certifications__heading" text="What I'm certified in" />
                 <div className="certifications__grid">
                     {sorted.map(({ id, name, issuer, code, year, logo, url }) => (
                         <a

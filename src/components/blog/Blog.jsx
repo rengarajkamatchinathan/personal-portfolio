@@ -1,4 +1,5 @@
 import React from "react";
+import RevealHeading from "../shared/RevealHeading";
 import "./blog.css";
 import { blogHeading, blogPosts } from "../../data/blog";
 
@@ -6,7 +7,7 @@ const Blog = () => (
     <section className="blog section" id="blog">
         <div className="blog__container container">
             <p className="section__label">Blog</p>
-            <h2 className="blog__heading">{blogHeading}</h2>
+            <RevealHeading className="blog__heading" text={blogHeading} />
             <ul className="blog__list">
                 {blogPosts.map(({ slug, title, excerpt, date, readTime }) => (
                     <li key={slug}>

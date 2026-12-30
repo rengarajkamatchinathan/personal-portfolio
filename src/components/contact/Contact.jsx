@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import RevealHeading from "../shared/RevealHeading";
 import "./contact.css";
 import emailjs from '@emailjs/browser';
 import { profile } from "../../data/profile";
@@ -42,7 +43,7 @@ const Contact = () => {
                 <div className="contact__panel">
                     <div>
                         <p className="section__label">Contact</p>
-                        <h2 className="contact__heading">Got a hard problem? Let's talk.</h2>
+                        <RevealHeading className="contact__heading" text="Got a hard problem? Let's talk." />
                         <p className="contact__intro">I'm open to work on AI agents, cloud and full-stack products.</p>
                         <dl className="contact__details">
                             {details.map(({ label, text, href }) => (

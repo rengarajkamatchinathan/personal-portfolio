@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import RevealHeading from "../shared/RevealHeading";
 import "./qualification.css";
 import { experience } from "../../data/experience";
 import { education } from "../../data/education";
@@ -61,7 +62,7 @@ const Qualification = () => {
         <section className="qualification section" id="experience">
             <div className="container">
                 <p className="section__label">Experience</p>
-                <h2 className="qualification__heading">Where I've worked and studied</h2>
+                <RevealHeading className="qualification__heading" text="Where I've worked and studied" />
                 <div className="qualification__timeline" ref={timelineRef}>
                     <div className="qualification__rail"><div className="qualification__beam" ref={beamRef}></div></div>
                     {entries.map(({ id, title, subtitle, start, end, highlights, mainTags }, index) => (

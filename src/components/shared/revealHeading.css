@@ -1,0 +1,24 @@
+.reveal span {
+    display: inline-block;
+}
+
+.reveal--seen span {
+    animation: reveal-word .5s backwards;
+}
+
+@keyframes reveal-word {
+    from {
+        opacity: 0;
+        filter: blur(8px);
+    }
+    to {
+        opacity: 1;
+        filter: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal--seen span {
+        animation: none;
+    }
+}

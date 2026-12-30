@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import RevealHeading from "../shared/RevealHeading";
 import "./skills.css";
 import { capabilities } from "../../data/capabilities";
 import { toolIcons } from "./toolIcons";
@@ -64,7 +65,7 @@ const Skills = () => {
   return (
     <section className="skills section" id="skills">
         <p className="section__label">Skills</p>
-        <h2 className="section__title">{heading}</h2>
+        <RevealHeading className="section__title" text={heading} />
         <span className="section__subtitle">{intro}</span>
         <div className="skills__container container">
             <div ref={panelRef} className={inView ? "skills__panel skills__panel-visible" : "skills__panel"}>

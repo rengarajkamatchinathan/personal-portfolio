@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import "./about.css";
 import { HiOutlineArrowSmRight } from "react-icons/hi";
+import RevealHeading from "../shared/RevealHeading";
 import { about } from "../../data/about";
 
 const GLOW_REACH = 70; // px around a card where its edge starts to glow
@@ -25,32 +26,6 @@ const useCardGlow = (gridRef) => {
     window.addEventListener("pointermove", onMove, { passive: true });
     return () => window.removeEventListener("pointermove", onMove);
   }, [gridRef]);
-};
-
-// Heading whose words fade in one by one when it scrolls into view.
-const RevealHeading = ({ text }) => {
-  const ref = useRef(null);
-  const [seen, setSeen] = useState(false);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      setSeen(true);
-      observer.disconnect();
-    });
-    observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <h2 ref={ref} className={seen ? "about__heading about__heading--seen" : "about__heading"}>
-        {text.split(" ").map((word, i) => (
-            <React.Fragment key={i}>
-                <span style={{ animationDelay: `${i * 80}ms` }}>{word}</span>{" "}
-            </React.Fragment>
-        ))}
-    </h2>
-  );
 };
 
 const Layers = ({ names }) => (
@@ -105,7 +80,7 @@ const About = () => {
     <section className="about section" id="about">
         <div className="container">
             <p className="section__label">About</p>
-            <RevealHeading text={about.heading} />
+            <RevealHeading className="about__heading" text={about.heading} />
             <div className="about__bento" ref={gridRef}>
                 <div className="about__card about__card--wide">
                     <h3>{work.title}</h3>
