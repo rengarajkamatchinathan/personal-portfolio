@@ -1,4 +1,6 @@
 import React from 'react';
+import ProjectImage from './ProjectImage';
+import loadProjectPage from './loadProjectPage';
 
 // Stand-in cover for a command-line project that has no screenshot yet
 export const TerminalCover = () => (
@@ -9,14 +11,21 @@ export const TerminalCover = () => (
     </pre>
 );
 
+// Screenshots are wider than the covers they fill, so these are the drawn widths, not the card widths
+const COVER_SIZES = "(max-width: 576px) 390px, 640px";
+const SMALL_COVER_SIZES = "290px";
+
+// A failed preload is not a problem here: the click tries again
+const preload = () => { loadProjectPage().catch(() => {}); };
+
 const actionLabel = ({ live, github }) => (live ? "Live demo" : github ? "Source code" : "Details");
 
 // The title link stretches over the whole card, so a click anywhere opens the project page.
 const ProjectCard = ({ item, small }) => (
-    <article className={small ? "project__card project__card--small" : "project__card"}>
+    <article className={small ? "project__card project__card--small" : "project__card"} onPointerEnter={preload} onFocus={preload}>
         <div className="project__cover">
             {item.image
-                ? <img src={process.env.PUBLIC_URL + item.image} alt="" loading="lazy" />
+                ? <ProjectImage src={item.image} folder="card" sizes={small ? SMALL_COVER_SIZES : COVER_SIZES} loading="lazy" style={{ objectPosition: item.imagePosition }} />
                 : <TerminalCover />}
             {!small && <span className="project__label">{item.label}</span>}
         </div>

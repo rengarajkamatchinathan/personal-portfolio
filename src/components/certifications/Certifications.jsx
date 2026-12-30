@@ -3,9 +3,6 @@ import RevealHeading from "../shared/RevealHeading";
 import "./certifications.css";
 import { certifications } from "../../data/certifications";
 
-// Newest first
-const sorted = [...certifications].sort((a, b) => b.year - a.year);
-
 const Certifications = () => {
     return (
         <section className="certifications section" id="certifications">
@@ -13,7 +10,7 @@ const Certifications = () => {
                 <p className="section__label">Certifications</p>
                 <RevealHeading className="certifications__heading" text="What I'm certified in" />
                 <div className="certifications__grid">
-                    {sorted.map(({ id, name, issuer, code, year, logo, url }) => (
+                    {certifications.map(({ id, name, issuer, code, year, logo, url }) => (
                         <a
                             href={url}
                             target="_blank"

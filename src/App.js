@@ -1,9 +1,10 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
 import './App.css';
 import './components/shared/modal.css';
 import Castle from './components/castle/Castle';
 import Header from './components/header/Header';
 import Home from './components/home/Home';
+import Incursion from './components/incursion/Incursion';
 import About from './components/about/About';
 import Skills from './components/skills/Skills';
 import Qualification from './components/qualification/Qualification';
@@ -11,13 +12,16 @@ import Certifications from './components/certifications/Certifications';
 import Contact from './components/contact/Contact';
 import Footer from './components/footer/Footer';
 import ScrollUp from './components/scrollup/ScrollUp';
+import useScrollReveal from './components/shared/useScrollReveal';
 import Story from './components/story/Story';
 import Portfolio from './components/projects/Portfolio';
+import loadProjectPage from './components/projects/loadProjectPage';
 import Blog from './components/blog/Blog';
 import BlogPost from './components/blog/BlogPost';
-import ProjectPage from './components/projects/ProjectPage';
 import { blogPosts } from './data/blog';
 import { projects } from './data/projects';
+
+const ProjectPage = lazy(loadProjectPage);
 
 const STORY_HASH = '#/story';
 const BLOG_HASH = '#/blog/';
@@ -44,6 +48,8 @@ const App = () => {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
+  useScrollReveal(!page);
+
   // After swapping pages, start the new page at the top, or jump to the linked home section.
   // The browser's back button can return to a URL with no section, so posts and projects
   // fall back to their own list.
@@ -64,7 +70,11 @@ const App = () => {
       <main className='main'>
         {page === STORY_HASH && <Story />}
         {post && <BlogPost post={post} />}
-        {project && <ProjectPage project={project} key={project.id} />}
+        {project && (
+          <Suspense fallback={null}>
+            <ProjectPage project={project} key={project.id} />
+          </Suspense>
+        )}
         {!page && (
           <>
             <Home />
@@ -79,7 +89,8 @@ const App = () => {
         )}
       </main>
       <Footer />
-      <ScrollUp />
+      <Incursion hidden={page === STORY_HASH} />
+      {page === STORY_HASH && <ScrollUp />} {/* elsewhere the corner planet does this */}
     </>
   );
 }

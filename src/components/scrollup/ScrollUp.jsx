@@ -1,16 +1,19 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import './scrollup.css';
 import { HiOutlineArrowSmUp } from "react-icons/hi";
 
 const ScrollUp = () => {
-    window.addEventListener("scroll", function () {
-        const scrollUp = document.querySelector(".scrollup");
-        if(this.scrollY >= 560) scrollUp.classList.add("show-scroll");
-        else scrollUp.classList.remove("show-scroll");
-    });
-  
+    const [visible, setVisible] = useState(false);
+
+    useEffect(() => {
+        const onScroll = () => setVisible(window.scrollY >= 560);
+        onScroll();
+        window.addEventListener("scroll", onScroll, { passive: true });
+        return () => window.removeEventListener("scroll", onScroll);
+    }, []);
+
     return (
-    <a href="#home" className="scrollup" aria-label="Scroll to top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0 }); }}><HiOutlineArrowSmUp className="scrollup__icon"/></a>
+    <a href="#home" className={visible ? "scrollup show-scroll" : "scrollup"} aria-label="Scroll to top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0 }); }}><HiOutlineArrowSmUp className="scrollup__icon"/></a>
   );
 }
 

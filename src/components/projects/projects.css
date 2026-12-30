@@ -116,6 +116,14 @@
     object-position: left top;
 }
 
+/* With three columns, two more wide cards keep the nine featured projects in full rows */
+@media screen and (min-width: 993px) {
+    .project__featured .project__card:nth-child(6),
+    .project__featured .project__card:nth-child(9) {
+        grid-column: span 2;
+    }
+}
+
 /* Remaining projects */
 .project__more {
     display: grid;

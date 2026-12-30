@@ -10,21 +10,45 @@ const LAYER_FILLS = ["#ffffff", "#c9dc8b", "#9dbc48", "#7d9a2b"];
 // Lights the edge of nearby cards on the side facing the cursor.
 const useCardGlow = (gridRef) => {
   useEffect(() => {
-    const onMove = (e) => {
-      if (e.pointerType === "touch" || !gridRef.current) return;
-      for (const card of gridRef.current.children) {
-        const r = card.getBoundingClientRect();
-        const near = e.clientX > r.left - GLOW_REACH && e.clientX < r.right + GLOW_REACH
-          && e.clientY > r.top - GLOW_REACH && e.clientY < r.bottom + GLOW_REACH;
+    let frame = 0;
+    let x = 0;
+    let y = 0;
+    let wasNear = false;
+
+    const isNear = (r) => x > r.left - GLOW_REACH && x < r.right + GLOW_REACH
+      && y > r.top - GLOW_REACH && y < r.bottom + GLOW_REACH;
+
+    const update = () => {
+      frame = 0;
+      const grid = gridRef.current;
+      if (!grid) return;
+      const gridNear = isNear(grid.getBoundingClientRect());
+      if (!gridNear && !wasNear) return; // the cursor is elsewhere on the page
+      wasNear = gridNear;
+
+      // Measure every card before changing any, so the browser lays the page out only once
+      const cards = [...grid.children].map((card) => [card, card.getBoundingClientRect()]);
+      cards.forEach(([card, r]) => {
+        const near = isNear(r);
         card.style.setProperty("--glow", near ? 1 : 0);
         if (near) {
-          const angle = Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2);
+          const angle = Math.atan2(y - r.top - r.height / 2, x - r.left - r.width / 2);
           card.style.setProperty("--angle", `${(angle * 180) / Math.PI + 90}deg`);
         }
-      }
+      });
+    };
+
+    const onMove = (e) => {
+      if (e.pointerType === "touch") return;
+      x = e.clientX;
+      y = e.clientY;
+      if (!frame) frame = requestAnimationFrame(update); // at most once per frame
     };
     window.addEventListener("pointermove", onMove, { passive: true });
-    return () => window.removeEventListener("pointermove", onMove);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      cancelAnimationFrame(frame);
+    };
   }, [gridRef]);
 };
 

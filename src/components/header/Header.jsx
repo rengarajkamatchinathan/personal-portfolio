@@ -1,4 +1,4 @@
-import React, {useState} from "react";
+import React, {useEffect, useState} from "react";
 import './header.css';
 import { HiOutlineHome, HiOutlineUser, HiOutlineBadgeCheck, HiOutlinePhotograph, HiOutlinePencilAlt, HiOutlineMail, HiX, HiOutlineMenu } from "react-icons/hi";
 import { profile } from "../../data/profile";
@@ -6,17 +6,20 @@ import EncryptedLink from "../shared/EncryptedLink";
 
 
 const Header = () => {
-    window.addEventListener("scroll", function () {
-        const header = document.querySelector(".header");
-        if(this.scrollY >= 80) header.classList.add("scroll-header");
-        else header.classList.remove("scroll-header");
-    });
-   
+    const [scrolled, setScrolled] = useState(false);
+
+    useEffect(() => {
+        const onScroll = () => setScrolled(window.scrollY >= 80);
+        onScroll();
+        window.addEventListener("scroll", onScroll, { passive: true });
+        return () => window.removeEventListener("scroll", onScroll);
+    }, []);
+
     const[Toggle, showMenu] = useState(false);
     const[activeNav, setActiveNav] = useState("#home");
 
     return(
-        <header className="header">
+        <header className={scrolled ? "header scroll-header" : "header"}>
             <nav className="nav container">
                 <EncryptedLink href="#home" className="nav__logo" text={profile.brand} />
                 <div className={Toggle ? "nav__menu show-menu" : "nav__menu"}>

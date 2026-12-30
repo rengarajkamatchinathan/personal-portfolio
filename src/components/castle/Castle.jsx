@@ -1,20 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
+import { loadInOrder } from "../shared/loadScript";
 import "./castle.css";
 
 const FILES = ["three.min.js", "bloom.js", "face.js", "king.js", "walk.js"];
 
-const loadScript = (name) => new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = `${process.env.PUBLIC_URL}/castle/${name}`;
-    script.onload = resolve;
-    script.onerror = () => reject(new Error(`Could not load ${name}`));
-    document.head.appendChild(script);
-});
-
 // Loaded once, in order, the first time the story page is opened
 let library;
 const loadLibrary = () => {
-    library = library || FILES.reduce((previous, name) => previous.then(() => loadScript(name)), Promise.resolve())
+    library = library || loadInOrder(FILES.map((name) => `castle/${name}`))
         .then(() => window.loadCastleStone());
     return library;
 };

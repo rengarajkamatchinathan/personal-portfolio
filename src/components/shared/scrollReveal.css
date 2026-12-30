@@ -1,0 +1,6 @@
+/* Set and removed by useScrollReveal.js */
+@media screen {
+    [data-reveal="waiting"] {
+        opacity: 0;
+    }
+}

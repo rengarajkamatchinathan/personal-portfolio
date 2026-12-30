@@ -11,7 +11,7 @@ const RevealHeading = ({ text, className }) => {
             if (!entry.isIntersecting) return;
             setSeen(true);
             observer.disconnect();
-        });
+        }, { rootMargin: "0px 0px -8% 0px" });
         observer.observe(ref.current);
         return () => observer.disconnect();
     }, []);

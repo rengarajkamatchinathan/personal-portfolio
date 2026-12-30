@@ -1,6 +1,17 @@
 // Placeholder content — edit with your real certifications.
 // Badge: shows `logo` if the file exists, otherwise the `short` code, otherwise a ✓ badge.
+// Cards appear on the page in this order.
 export const certifications = [
+    {
+        id: "ai-103",
+        name: "Azure AI Apps and Agents Developer Associate",
+        code: "AI-103",
+        issuer: "Microsoft",
+        year: "2026",
+        short: "MS",
+        logo: "/logos/microsoft.svg",
+        url: "https://learn.microsoft.com/en-us/users/rengarajkamatchinathan-8960/credentials/79f2e0e9ecc54b3e",
+    },
     {
         id: "aws-saa",
         name: "AWS Certified Cloud Practitioner",
@@ -19,6 +30,24 @@ export const certifications = [
         short: "AWS",
         logo: "/logos/aws.svg",
         url: "https://www.credly.com/badges/196be5ae-e559-438b-aa18-b8f3636f697e/public_url",
+    },
+    {
+        id: "udemy-machine-learning",
+        name: "Machine Learning",
+        issuer: "Udemy",
+        year: "2024",
+        short: "UD",
+        logo: "/logos/udemy.svg",
+        url: "https://www.udemy.com/certificate/UC-9b6dba69-e058-44d5-aa56-52df142e42d2/",
+    },
+    {
+        id: "udemy-deep-learning",
+        name: "Deep Learning",
+        issuer: "Udemy",
+        year: "2024",
+        short: "UD",
+        logo: "/logos/udemy.svg",
+        url: "https://www.udemy.com/certificate/UC-b15d840a-22df-4ae7-bd16-53994c85d829/",
     },
     {
         id: "udemy-java",
@@ -46,23 +75,5 @@ export const certifications = [
         short: "UD",
         logo: "/logos/udemy.svg",
         url: "https://www.udemy.com/certificate/UC-eff41b90-6859-477f-b31d-803025cc2c97/",
-    },
-    {
-        id: "udemy-machine-learning",
-        name: "Machine Learning",
-        issuer: "Udemy",
-        year: "2024",
-        short: "UD",
-        logo: "/logos/udemy.svg",
-        url: "https://www.udemy.com/certificate/UC-9b6dba69-e058-44d5-aa56-52df142e42d2/",
-    },
-    {
-        id: "udemy-deep-learning",
-        name: "Deep Learning",
-        issuer: "Udemy",
-        year: "2024",
-        short: "UD",
-        logo: "/logos/udemy.svg",
-        url: "https://www.udemy.com/certificate/UC-b15d840a-22df-4ae7-bd16-53994c85d829/",
     },
 ];
