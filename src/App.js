@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import './App.css';
 import './components/shared/modal.css';
+import Castle from './components/castle/Castle';
 import Header from './components/header/Header';
 import Home from './components/home/Home';
 import About from './components/about/About';
@@ -58,6 +59,7 @@ const App = () => {
 
   return (
     <>
+      <Castle active={page === STORY_HASH} />
       <Header/>
       <main className='main'>
         {page === STORY_HASH && <Story />}
