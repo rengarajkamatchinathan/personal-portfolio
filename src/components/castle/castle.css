@@ -1,0 +1,85 @@
+/* Everything here applies only while the castle is showing (story page).
+   .castle-on is set on <html> by Castle.jsx. */
+.castle {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.castle-on .castle {
+    opacity: .85; /* slightly dimmed so text stays readable */
+    transition: opacity 1.2s;
+}
+
+.castle-on {
+    --castle-gap: 65vh; /* open space between chapters, to watch the walk */
+    --castle-shade: rgb(7 16 13 / 74%);
+}
+
+.castle-on body {
+    background-color: #07100d;
+}
+
+/* TEXT OUTSIDE CARDS */
+.castle-on :is(.story__back, .story__section .story__title, .story__influences > .story__title, .story__section .story__title + p) {
+    color: #f3f4e6;
+}
+
+.castle-on :is(.story__section, .story__nav-link) {
+    color: #d5dbc6;
+}
+
+.castle-on :is(.story__back:hover, .story__nav-link:hover, .story__nav-link[aria-current]) {
+    color: #c9dc8b;
+}
+
+.castle-on :is(.story__back, .story__nav-link, .story__influences > .story__title) {
+    text-shadow: 0 1px 3px rgb(0 0 0 / 80%), 0 0 18px rgb(0 0 0 / 70%);
+}
+
+/* Dark backing behind each chapter. The shadow spreads it outwards without moving the text. */
+.castle-on .story__section {
+    background-color: var(--castle-shade);
+    box-shadow: 0 0 0 1.25rem var(--castle-shade);
+}
+
+/* SPACE FOR THE WALK */
+.castle-on .story__layout {
+    margin-top: var(--castle-gap);
+}
+
+.castle-on .story__section + .story__section {
+    margin-top: var(--castle-gap);
+    padding-top: 0;
+    border-top: 0;
+}
+
+.castle-on .story__influences {
+    margin-top: var(--castle-gap);
+    margin-bottom: 170vh; /* room to watch the king sit down, timed in walk.js */
+}
+
+/* The intro has no card on small screens */
+@media screen and (max-width: 768px) {
+    .castle-on .story__intro {
+        background-color: var(--castle-shade);
+        box-shadow: 0 0 0 1.25rem var(--castle-shade);
+    }
+
+    .castle-on .story__heading {
+        color: #f3f4e6;
+    }
+
+    .castle-on .story__lead {
+        color: #d5dbc6;
+    }
+
+    .castle-on .story__layout {
+        padding-top: 0;
+        border-top: 0;
+    }
+}

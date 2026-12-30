@@ -1,0 +1,317 @@
+/* The planet in the corner */
+.incursion__globe {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    width: 6rem;
+    height: 6rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+    z-index: 90; /* under the header and its phone menu */
+    transition: transform .35s;
+}
+
+.incursion__globe canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.incursion__globe:hover {
+    transform: scale(1.1);
+}
+
+.incursion__globe:focus-visible,
+.incursion__stage button:focus-visible {
+    outline: 3px solid #b98519;
+    outline-offset: 3px;
+}
+
+/* The ring around it: how far down the page you are */
+.incursion__ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    transform: rotate(-90deg); /* starts at the top */
+    pointer-events: none;
+}
+
+.incursion__ring circle {
+    fill: none;
+    stroke: #b9851933;
+    stroke-width: 3;
+}
+
+.incursion__ring .incursion__progress {
+    stroke: #e9a820;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1;
+    filter: drop-shadow(0 0 2px #ffc94d) drop-shadow(0 0 6px #e9a820);
+}
+
+.incursion__globe--loading .incursion__ring {
+    opacity: 0;
+}
+
+/* Its menu */
+.incursion__menu {
+    position: fixed;
+    right: 1rem;
+    bottom: 7.75rem;
+    display: grid;
+    gap: .5rem;
+    width: 12.5rem;
+    padding: .5rem;
+    border: 1px solid #0000001a;
+    border-radius: 1rem;
+    background-color: var(--container-color);
+    box-shadow: 0 8px 28px #0000002e;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(.75rem) scale(.94);
+    transform-origin: calc(100% - 3rem) 100%;
+    transition: opacity .2s, transform .2s, visibility .2s;
+    z-index: 91;
+}
+
+.incursion__menu--open {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+
+.incursion__move {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .5rem;
+}
+
+.incursion__menu button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .35rem;
+    min-height: 2.75rem;
+    border: 0;
+    border-radius: .65rem;
+    background-color: #0000000d;
+    color: var(--title-color);
+    font-size: var(--small-font-size);
+    font-weight: var(--font-semibold);
+    cursor: pointer;
+    transition: background-color .2s;
+}
+
+.incursion__menu button:hover {
+    background-color: #0000001c;
+}
+
+.incursion__menu svg {
+    font-size: 1.25rem;
+}
+
+.incursion__menu .incursion__play {
+    background-color: #f3c65a;
+    color: #2c2104;
+}
+
+.incursion__menu .incursion__play:hover {
+    background-color: #e9b53c;
+}
+
+.incursion__menu button:focus-visible {
+    outline: 3px solid #b98519;
+    outline-offset: 2px;
+}
+
+/* A gold ring runs around it while the scene loads */
+.incursion__globe--loading::after {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border: 4px solid transparent;
+    border-top-color: #dda032;
+    border-right-color: #dda03270;
+    border-radius: 50%;
+    animation: incursion-ring 1s linear infinite;
+}
+
+@keyframes incursion-ring {
+    to { transform: rotate(360deg); }
+}
+
+.incursion__status:not(:empty) {
+    position: fixed;
+    right: 1.5rem;
+    bottom: 7.5rem;
+    padding: .5rem .9rem;
+    border-radius: .75rem;
+    background-color: #333;
+    color: #fff;
+    font-size: var(--small-font-size);
+    z-index: 91;
+}
+
+/* The scene */
+.incursion-open {
+    overflow: hidden;
+}
+
+.incursion__stage {
+    position: fixed;
+    inset: 0;
+    background-color: #000;
+    opacity: 0;
+    visibility: hidden;
+    touch-action: none;
+    z-index: calc(var(--z-modal) + 1);
+}
+
+.incursion__stage--open {
+    visibility: visible;
+}
+
+/* On the way back to the corner, only the planet is left of the scene */
+.incursion__stage--leaving {
+    visibility: visible;
+    background: none;
+    pointer-events: none;
+}
+
+.incursion__stage--leaving > :not(.incursion__scene) {
+    display: none !important; /* over the display set while the scene runs */
+}
+
+.incursion__scene {
+    display: block;
+    width: 100vw; /* stays put when the page's scrollbar comes back */
+    transform-origin: 0 0;
+    height: 100%;
+    cursor: grab;
+}
+
+.incursion__scene:active {
+    cursor: grabbing;
+}
+
+.incursion__line {
+    position: absolute;
+    inset: auto 1.5rem 6.5rem;
+    color: #2c2924;
+    font-size: clamp(1.25rem, 3vw, 1.9rem);
+    font-weight: var(--font-medium);
+    line-height: 1.3;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.incursion__close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 3rem;
+    height: 3rem;
+    border: 0;
+    border-radius: 50%;
+    background-color: #0008;
+    color: #fff;
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.incursion__close:hover {
+    background-color: #000c;
+}
+
+.incursion__replay {
+    position: absolute;
+    left: 50%;
+    bottom: 2rem;
+    min-height: 2.75rem;
+    padding: 0 1.4rem;
+    border: 0;
+    border-radius: 1rem;
+    background-color: #333;
+    color: #fff;
+    font-weight: var(--font-semibold);
+    transform: translateX(-50%);
+    cursor: pointer;
+}
+
+.incursion__replay:hover {
+    background-color: #111;
+}
+
+/* The castle's light on the new planet */
+.incursion__castle {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: -1.375rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+}
+
+.incursion__castle::before {
+    content: "";
+    position: absolute;
+    inset: 1.125rem;
+    border-radius: 50%;
+    background-color: #19c873;
+    box-shadow: 0 0 0 2px #eafff4, 0 0 14px 5px #19c873b0;
+    animation: incursion-light 2.4s infinite;
+}
+
+.incursion__castle:hover::before {
+    inset: .95rem;
+}
+
+@keyframes incursion-light {
+    50% { box-shadow: 0 0 0 2px #eafff4, 0 0 20px 9px #19c87370; }
+}
+
+/* Here the menu bar is at the bottom of the screen, so everything sits above it */
+@media screen and (max-width: 768px) {
+    .incursion__globe {
+        right: .5rem;
+        bottom: 3.75rem;
+        width: 4.75rem;
+        height: 4.75rem;
+    }
+
+    .incursion__menu {
+        right: .5rem;
+        bottom: 9rem;
+        transform-origin: calc(100% - 2.4rem) 100%;
+    }
+
+    .incursion__status:not(:empty) {
+        bottom: 9rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .incursion__menu,
+    .incursion__globe,
+    .incursion__globe--loading::after,
+    .incursion__castle::before {
+        animation: none;
+        transition: none;
+    }
+}
