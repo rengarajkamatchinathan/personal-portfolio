@@ -1,5 +1,7 @@
 // 3D castle behind the story page, loaded by src/components/castle/Castle.jsx.
-// Scroll position -> t (0 bridge ... 4 doors ... 7 throne, 7.6 end) -> camera, king and lights.
+// Scroll position -> t (0 battlefield, 1 forest, 1.5 bridge ... 4 doors ... 7 throne, 7.6 end) -> where the king should be.
+// He walks there himself (player.js); the camera and lights follow him, not the page.
+// In play mode the visitor steers him instead (input.js).
 {
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -44,19 +46,24 @@ window.loadCastleStone = () => {
     .then(([map, normalMap, roughnessMap]) => { window.castleStone = { map, normalMap, roughnessMap }; });
 };
 
-// Returns { ready, setActive }, or throws if WebGL is not available.
-window.startCastle = (canvas) => {
+// Returns { ready, setActive, setPlaying, sit, stop }, or throws if WebGL is not available.
+// light: a smaller picture and simpler shadows, used after the graphics card has given up once.
+window.startCastle = (canvas, { onLeave, onPrompt, light = false }) => {
+const stopped = new AbortController(), listen = { passive: true, signal: stopped.signal };
 measure();
 /* ---------- Renderer ---------- */
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 renderer.useLegacyLights = true;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.shadowMap.autoUpdate = false; // drawn every other frame, see draw()
 const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(0x0b1f1c, 0.004);
-const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1500);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 2000);
 const outside = new THREE.Group(), hall = new THREE.Group();
-scene.add(outside, hall);
+const base = new THREE.Group(); // rock under the hall: hidden from inside, where it would cover the floor's reflections
+const field = new THREE.Group(), land = new THREE.Group(); // battlefield; ground and forest
+scene.add(outside, base, hall, field, land);
 
 /* ---------- Noise, and fog that gathers in the valley ---------- */
 const grid = Float32Array.from({ length: 65536 }, () => rnd());
@@ -70,6 +77,24 @@ THREE.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\nvarying float vFogDepth;var
 THREE.ShaderChunk.fog_vertex = '#ifdef USE_FOG\nvFogDepth=-mvPosition.z;{vec4 fp=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nfp=instanceMatrix*fp;\n#endif\nvFogY=(modelMatrix*fp).y;}\n#endif';
 THREE.ShaderChunk.fog_pars_fragment = '#ifdef USE_FOG\nuniform vec3 fogColor;varying float vFogDepth;varying float vFogY;uniform float fogDensity;\n#endif';
 THREE.ShaderChunk.fog_fragment = '#ifdef USE_FOG\nfloat ff=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth);ff=max(ff,smoothstep(2.,-46.,vFogY)*.96);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*(1.+.5*smoothstep(0.,-40.,vFogY)),ff);\n#endif';
+
+/* ---------- Reflections: a sky worked out in the shader ---------- */
+// three.js normally looks reflections up in a prepared picture. That code is slow to compile, and it is
+// repeated in every shader, so this simple sky (gradient, low sun, three soft lights) replaces it.
+// The blank texture only tells three.js that there are reflections.
+const env = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); env.mapping = THREE.CubeUVReflectionMapping; env.needsUpdate = true;
+THREE.ShaderChunk.cube_uv_reflection_fragment = '';
+THREE.ShaderChunk.envmap_physical_pars_fragment = `#ifdef USE_ENVMAP
+float lobe(vec3 d,vec3 at,float n){return pow(max(dot(d,at),0.),n);}
+vec3 getIBLIrradiance(const in vec3 normal){float y=inverseTransformDirection(normal,viewMatrix).y;return PI*mix(vec3(.05,.055,.05),vec3(.12,.17,.17),y*.5+.5)*envMapIntensity;}
+vec3 getIBLRadiance(const in vec3 viewDir,const in vec3 normal,const in float roughness){
+vec3 d=inverseTransformDirection(normalize(mix(reflect(-viewDir,normal),normal,roughness*roughness)),viewMatrix);
+float n=mix(26.,1.6,sqrt(roughness)),k=mix(1.,.3,roughness),blur=mix(.03,.6,roughness);
+vec3 c=mix(vec3(.15,.23,.22),vec3(.05,.1,.12),smoothstep(0.,.7,d.y))+vec3(.12,.06,.04)*exp(-abs(d.y)*mix(7.,2.,roughness));
+c=mix(vec3(.025,.03,.027),c,smoothstep(-blur,blur,d.y));
+c+=(vec3(2.6,2.1,1.3)*lobe(d,vec3(0.,.5,-.866),n)+vec3(2.2,1.3,.5)*lobe(d,vec3(.955,.12,.27),n*1.6)+vec3(.45,1.,1.)*lobe(d,vec3(-.9,.35,.26),n)+vec3(.5,.6,.55)*lobe(d,vec3(0.,.55,.835),n))*k;
+return c*envMapIntensity;}
+#endif`;
 
 /* ---------- Canvas textures ---------- */
 const paint = (w, h, fn) => {
@@ -137,25 +162,36 @@ const doorTex = paint(256, 768, (g, w, h) => {
 /* ---------- Materials ---------- */
 const std = (o) => new THREE.MeshStandardMaterial(Object.assign({ roughness: .9, metalness: 0 }, o));
 const hdr = (r, g, b, o) => new THREE.MeshBasicMaterial(Object.assign({ color: new THREE.Color(r, g, b) }, o));
+const rainTime = { value: 0 };
+const SUN = new THREE.Vector3(-.3, .115, -1).normalize(), duskU = { value: 0 };
 // Weather: large stains, drips under ledges and damp, so the repeated texture never looks tiled
-const weather = (mat, wet) => {
+const weather = (mat, wet, puddles = false) => {
+  mat.customProgramCacheKey = () => 'weather' + puddles; // three.js cannot tell these apart by itself
   mat.onBeforeCompile = (s) => {
+    s.uniforms.wet = { value: +wet };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vW;
+varying vec3 vW;uniform float wet;
 float wh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float wn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wh(i),wh(i+vec2(1,0)),f.x),mix(wh(i+vec2(0,1)),wh(i+1.),f.x),f.y);}
 float damp;`).replace('#include <map_fragment>', `#include <map_fragment>
 {vec2 q=vec2(vW.x+vW.z*.73,vW.y);float big=wn(q*.09)*.6+wn(q*.31+7.)*.4;float drip=wn(vec2(q.x*1.7,q.y*.09))*wn(vec2(q.x*4.1+3.,q.y*.05));
 damp=smoothstep(.18,.55,drip+big*.25);diffuseColor.rgb*=mix(.5,1.25,big)*mix(1.,.5,damp);}`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.34,damp*' + wet + ');');
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.34,damp*wet);');
+    if (puddles) s.fragmentShader = s.fragmentShader
+      .replace('damp=smoothstep', `vec3 up=normalize(cross(dFdx(vW),dFdy(vW)));pool=smoothstep(.56,.58,wn(vW.xz*.36)*.62+wn(vW.xz*1.15+4.)*.38)*step(.9,abs(up.y));diffuseColor.rgb*=1.-pool*.55;damp=smoothstep`).replace('float damp;', 'float damp,pool;uniform float rainTime;\nvec2 ripple(vec2 p){vec2 c=floor(p),f=fract(p)-.5;float h=wh(c),t=fract(rainTime*.9+h);f-=(vec2(h,wh(c+9.))-.5)*.5;float d=length(f),w=sin((d-t*.45)*46.)*smoothstep(.07,.0,abs(d-t*.45))*(1.-t);return f/max(d,.01)*w;}')
+      .replace("roughnessFactor=mix(roughnessFactor,.34,", 'roughnessFactor=mix(roughnessFactor,.04,pool);roughnessFactor=mix(roughnessFactor,min(roughnessFactor,.34),')
+      .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nvec3 smoothN=normal;')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{vec2 rp=ripple(vW.xz*1.6)+ripple(vW.xz*2.3+5.);normal=normalize(mix(normal,smoothN+(viewMatrix*vec4(rp.x,0.,rp.y,0.)).xyz*.3,pool));}')
+      .replace('#include <opaque_fragment>', 'outgoingLight=min(outgoingLight,vec3(1.5));\n#include <opaque_fragment>');
+    if (puddles) s.uniforms.rainTime = rainTime;
   };
   return mat;
 };
 const stone = weather(std({ ...stoneMaps, color: 0x8b9c96, normalScale: new THREE.Vector2(.9, .9), roughness: 1 }), '.75');
 const stoneIn = weather(std({ ...stoneMaps, color: 0xa09c86, normalScale: new THREE.Vector2(.8, .8), roughness: 1 }), '.35');
 // Bridge and stairs shine with rain
-const paving = weather(std({ ...stoneMaps, color: 0x76827f, normalScale: new THREE.Vector2(.7, .7), roughness: .62 }), '1.');
+const paving = weather(std({ ...stoneMaps, color: 0x76827f, normalScale: new THREE.Vector2(.7, .7), roughness: .62 }), '1.', true);
 const plain = weather(std({ map: stoneMaps.map, normalMap: stoneMaps.normalMap, normalScale: new THREE.Vector2(.35, .35), color: 0x5c6054, roughness: .7 }), '.5');
 const bannerM = std({ color: 0x173a29, roughness: 1, side: THREE.DoubleSide });
 const goldM = std({ color: 0xb98a34, roughness: .38, metalness: .5, emissive: 0x3a2606 });
@@ -212,19 +248,7 @@ const slit = (group, mat, w, h, x, y, z) => {
 };
 
 /* ---------- Heights along the walk ---------- */
-const STEPS = 28, S0 = 30, S1 = 2, FLOOR = 10, D0 = -68, D1 = -75.7, DSTEPS = 7, DH = .5;
-// Exact height of the stone under a foot, and the middle of the step it lands on
-const stepHeight = (z) => {
-  if (z > S0) return 0;
-  if (z > S1) return Math.min(STEPS, Math.floor((S0 - z) * STEPS / (S0 - S1)) + 1) * FLOOR / STEPS;
-  if (z > D0) return FLOOR;
-  return FLOOR + Math.min(DSTEPS, Math.floor((D0 - z) * DSTEPS / (D0 - D1)) + 1) * DH;
-};
-const snapToStep = (z) => {
-  for (const [a, b, n] of [[S0, S1, STEPS], [D0, D1, DSTEPS]]) if (z < a && z > b) { const d = (a - b) / n; return a - (Math.floor((a - z) / d) + .45) * d; }
-  return z;
-};
-const ground = (z) => z > S0 ? 0 : z > S1 ? FLOOR * (S0 - z) / (S0 - S1) : z > D0 ? FLOOR : z > D1 ? FLOOR + DSTEPS * DH * (D0 - z) / (D0 - D1) : FLOOR + DSTEPS * DH;
+const { FIELD, WOOD, pathX, STEPS, S0, S1, FLOOR, D0, D1, DSTEPS, DH, HALL_END: HZ, DAIS_CORNER, daisWidth, stepHeight, snapToStep, blocked, cameraBlocked } = window.castleGround;
 
 /* ---------- Castle outside ---------- */
 const tower = (x, z, w, y0, y1, tip, glow = slitGold) => {
@@ -258,7 +282,7 @@ block(outside, stone, 24, 50, 78, 22, 0, -20); block(outside, stone, 16, 78, 104
 for (let i = -3; i <= 3; i++) block(outside, stone, 1, 50, 84 - Math.abs(i) * 3, 1.6, i * 3.5, -8.6);
 put(outside, roofM, new THREE.ConeGeometry(9.5, 62, 8), 0, 135, -20, Math.PI / 8);
 for (let i = -2; i <= 2; i++) if (i) slit(outside, slitGold, 1, 17 - Math.abs(i) * 4, i * 3.5 - Math.sign(i) * 1.75, 64, -8.9);
-block(outside, stone, 30, -60, 9.8, 92, 0, -48);
+block(base, stone, 30, -60, 9.8, 92, 0, -48);
 const frontGlass = glassTex(5, 22);
 const mainWin = new THREE.Mesh(lancet(4.6, 15), new THREE.MeshBasicMaterial({ map: frontGlass, color: new THREE.Color(1.9, 1.6, .9) }));
 mainWin.position.set(0, 34, -1.7); outside.add(mainWin);
@@ -303,6 +327,10 @@ const stepGlow = new THREE.InstancedMesh(new THREE.BoxGeometry(1, .07, .07), hdr
 const fires = [], flameGeo = new THREE.PlaneGeometry(1, 1); flameGeo.translate(0, .5, 0);
 const brazier = (g, x, y, z, k = 1) => {
   put(g, goldM, new THREE.LatheGeometry([[.12, -.3], [.3, -.26], [.52, -.02], [.62, .2], [.66, .24], [.6, .25], [.5, .1], [.001, .06]].map(([a, b]) => new THREE.Vector2(a * k, b * k)), 20), x, y, z);
+  flameAt(g, x, y, z, k);
+};
+// always: burns whether or not the king is near
+const flameAt = (g, x, y, z, k, always = false) => {
   const f = sprite(g, glowTex, 0xff7a24, 1, 4.6 * k, 4.6 * k, x, y + .9 * k, z);
   const m = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { time: { value: 0 }, lit: { value: 0 }, seed: { value: rnd() * 50 }, s: { value: new THREE.Vector2(1.5 * k, 2.5 * k) } },
@@ -318,14 +346,14 @@ vec3 c=mix(vec3(1.3,.16,.02),vec3(2.4,.85,.14),smoothstep(.1,.55,f));c=mix(c,vec
 gl_FragColor=vec4(c*lit,smoothstep(.02,.35,f)*lit);}`
   });
   const flame = new THREE.Mesh(flameGeo, m); flame.position.set(x, y + .05 * k, z); flame.frustumCulled = false; g.add(flame);
-  fires.push({ f, m, z, k, seed: rnd() * 9 });
+  fires.push({ f, m, x, z, k, always, seed: rnd() * 9 });
 };
 for (let z = 46; z < 180; z += 16) for (const s of [-1, 1]) { block(outside, stone, 1.1, 0, 2.6, 1.1, s * 4.6, z); brazier(outside, s * 4.6, 2.9, z); }
 for (const s of [-1, 1]) { brazier(outside, s * 16.4, 3.2, 30, 1.5); brazier(outside, s * 8.9, 13.2, 3, 1.4); }
 
 // Doors
 const doors = [-1, 1].map((s) => {
-  const p = new THREE.Group(), m = new THREE.Mesh(new THREE.BoxGeometry(4.7, 15.5, .5), std({ map: doorTex, emissiveMap: doorTex, emissive: 0x5a4a28, roughness: .5 }));
+  const p = new THREE.Group(), m = new THREE.Mesh(new THREE.BoxGeometry(4.7, 15.5, .5), std({ map: doorTex, emissive: 0x17120a, roughness: .5 }));
   m.position.x = -s * 2.35; p.position.set(s * 4.7, FLOOR + 7.75, -3); p.add(m); scene.add(p);
   return { p, s };
 });
@@ -341,8 +369,9 @@ const seam = sprite(scene, glowTex, 0xe8e070, 0, 26, 40, 0, 19, -4);
   }
   g.computeVertexNormals();
   outside.add(new THREE.Mesh(g, new THREE.ShaderMaterial({
+    uniforms: { dusk: duskU },
     vertexShader: 'varying vec3 n,w;varying float d;void main(){n=normal;w=position;vec4 v=modelViewMatrix*vec4(position,1.);d=-v.z;gl_Position=projectionMatrix*v;}',
-    fragmentShader: `varying vec3 n,w;varying float d;
+    fragmentShader: `uniform float dusk;varying vec3 n,w;varying float d;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 void main(){vec3 N=normalize(n+vec3(vn(w.xz*.09+w.y*.05)-.5,0.,vn(w.zx*.11+w.y*.07)-.5)*.9);
@@ -350,28 +379,30 @@ float snow=smoothstep(.52,.78,N.y+(vn(w.xz*.03)-.5)*.3)*smoothstep(20.,120.,w.y)
 float l=max(0.,dot(N,normalize(vec3(.35,.55,-.45))))*.9+max(0.,dot(N,normalize(vec3(-.5,.6,.6))))*.28+.05;
 vec3 c=mix(vec3(.022,.034,.034),vec3(.3,.38,.38),snow)*l;
 vec3 haze=mix(vec3(.030,.085,.074),vec3(.055,.125,.105),smoothstep(300.,1100.,d));
+haze=mix(haze,mix(vec3(.17,.075,.055),vec3(.4,.15,.07),smoothstep(300.,1200.,d)),dusk);c=mix(c,c*vec3(1.7,.9,.7),dusk);
 float f=1.-exp(-pow(d/780.,1.5));f=max(f,smoothstep(30.,-70.,w.y)*.97);
 gl_FragColor=vec4(mix(c,haze,f),1.);}`
   })));
 }
 // Rain, wrapped around the camera
-const rainU = { time: { value: 0 }, cam: { value: new THREE.Vector3() } };
+let rain;
+const rainU = { amount: { value: 1 }, time: { value: 0 }, cam: { value: new THREE.Vector3() } };
 {
   const v = [], e = [];
   for (let i = 0; i < 2600; i++) { const a = [rnd() * 44, rnd() * 26, rnd() * 44]; v.push(...a, ...a); e.push(0, 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('e', new THREE.Float32BufferAttribute(e, 1));
-  const rain = new THREE.LineSegments(g, new THREE.ShaderMaterial({
+  rain = new THREE.LineSegments(g, new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: rainU,
     vertexShader: `attribute float e;uniform float time;uniform vec3 cam;varying float a;void main(){vec3 b=vec3(44.,26.,44.),v=vec3(-3.,-27.,1.);
 vec3 p=mod(position+v*time*(.85+.3*fract(position.x*7.))-cam,b)-b*.5+cam;p-=v*e*.026;a=(1.-e)*smoothstep(3.,-1.,-(p.z-3.))*smoothstep(1.5,5.,distance(p,cam))*step(0.,p.y);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-    fragmentShader: 'varying float a;void main(){gl_FragColor=vec4(vec3(.5,.66,.6),a*.2);}'
+    fragmentShader: 'varying float a;uniform float amount;void main(){gl_FragColor=vec4(vec3(.5,.66,.6),a*.2*amount);}'
   })); rain.frustumCulled = false; outside.add(rain);
 }
-const skyU = { time: { value: 0 }, flash: { value: 0 } };
+const skyU = { time: { value: 0 }, flash: { value: 0 }, dusk: duskU, sun: { value: SUN } };
 const sky = new THREE.Mesh(new THREE.SphereGeometry(1200, 32, 20), new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false, uniforms: skyU,
   vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: `varying vec3 d;uniform float time,flash;
+  fragmentShader: `varying vec3 d;uniform float time,flash,dusk;uniform vec3 sun;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+7.;a*=.5;}return s;}
@@ -383,10 +414,13 @@ vec3 lit=vec3(.42,.62,.34)*exp(-r*2.6);
 col+=lit*(.35+1.1*smoothstep(.35,.75,c));
 col*=mix(.55,1.25,smoothstep(.3,.7,c));
 col+=vec3(.6,.7,.42)*smoothstep(.085,.07,length(q-vec2(.3,.72)))*(1.-smoothstep(.45,.7,c)*.8);
+if(dusk>.001){float y=max(v.y,0.),s=max(dot(v,sun),0.);vec3 e=mix(vec3(.62,.2,.07),vec3(.2,.085,.11),smoothstep(0.,.2,y));e=mix(e,vec3(.035,.05,.1),smoothstep(.14,.6,y));
+e+=vec3(1.,.4,.12)*(pow(s,7.)*.55+pow(s,60.)*.9)+vec3(3.4,1.9,.8)*pow(s,1400.)*3.;
+float k=smoothstep(.36,.72,c);e=mix(e,mix(vec3(.05,.035,.05),vec3(.95,.33,.13),pow(s,3.)*(1.-smoothstep(.5,.8,c))+.12),k*.82);col=mix(col,e,dusk);}
 col+=flash*vec3(.45,.75,.6)*smoothstep(.35,.8,c)*exp(-r*1.1)*1.6;
 gl_FragColor=vec4(col,1.);}`
 }));
-outside.add(sky);
+sky.renderOrder = -1; outside.add(sky);
 const mist = [];
 for (let i = 0; i < 34; i++) {
   const q = 60 + rnd() * 90, m = sprite(outside, cloudTex, 0x52796a, .3 + rnd() * .25, q * 1.7, q * .7, (rnd() - .5) * 260, -28 - rnd() * 22, 130 - rnd() * 210, false);
@@ -394,7 +428,7 @@ for (let i = 0; i < 34; i++) {
 }
 
 /* ---------- Great hall ---------- */
-const wallH = 52, HZ = -92;
+const wallH = 52;
 for (const s of [-1, 1]) {
   block(hall, stoneIn, 1.4, FLOOR, wallH, 88, s * 14.7, -48);
   block(hall, stoneIn, 9.6, FLOOR, wallH, 1, s * 9.6, -7.6);
@@ -450,8 +484,8 @@ const DY = FLOOR + DSTEPS * DH;
 {
   const m = new THREE.Matrix4(), d = (D0 - D1) / DSTEPS;
   for (let i = 0; i < DSTEPS; i++) {
-    const w = 21 - i * 1.7, z = D0 - i * d;
-    const s = new THREE.Shape(), c = 3.4, back = HZ - z; // angled front corners
+    const w = daisWidth(i), z = D0 - i * d;
+    const s = new THREE.Shape(), c = DAIS_CORNER, back = HZ - z; // angled front corners
     s.moveTo(-w / 2, -back); s.lineTo(-w / 2, c); s.lineTo(-w / 2 + c, 0); s.lineTo(w / 2 - c, 0); s.lineTo(w / 2, c); s.lineTo(w / 2, -back);
     const g = new THREE.ExtrudeGeometry(s, { depth: DH, bevelEnabled: false }); g.rotateX(-Math.PI / 2);
     put(hall, plain, g, 0, FLOOR + i * DH, z);
@@ -492,9 +526,46 @@ vec4 v=modelViewMatrix*vec4(p,1.);gl_PointSize=min(size*px*(.5+s)*(1.+flare)/-v.
 motes(900, [27, 3.2, -90, -40], [.35, 1.8, .55], 90, .35);
 motes(700, [26, 26, -90, -8], [.9, .85, .5], 38, .25);
 
+// Chandeliers: two gilded rings of candles on chains
+{
+  const candle = new THREE.CylinderGeometry(.07, .08, .5, 8), wax = std({ color: 0xd8c9a0, emissive: 0x6a4a1c, roughness: .6 }), spark = hdr(3.4, 1.9, .6);
+  for (let i = 0; i < 4; i++) {
+    const z = -20 - i * 13.5, y = 25;
+    for (const [r, dy, n] of [[3, 0, 16], [1.8, 1.7, 10]]) {
+      const ring = new THREE.TorusGeometry(r, .13, 8, 40); ring.rotateX(Math.PI / 2); put(hall, goldM, ring, 0, y + dy, z);
+      for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2, x = Math.sin(a) * r, q = z + Math.cos(a) * r; put(hall, wax, candle, x, y + dy + .36, q); const f = new THREE.SphereGeometry(.075, 6, 5); f.scale(1, 2.3, 1); put(hall, spark, f, x, y + dy + .78, q); }
+      for (let k = 0; k < 4; k++) box(hall, goldM, r * 2, .07, .07, 0, y + dy, z, k * Math.PI / 4);
+    }
+    block(hall, goldM, .1, y, 52, .1, 0, z); sprite(hall, glowTex, 0xffa040, .22, 13, 10, 0, y + 1.2, z);
+  }
+}
+// Throne dressing: crimson cushions, gilded finials and studs
+{
+  const silk = std({ color: 0x5a0a12, roughness: .55 }), z = -80.6;
+  const cushion = new THREE.SphereGeometry(1, 28, 16); cushion.scale(1.08, .13, .95); put(hall, silk, cushion, 0, DY + 1, z + .1);
+  const back = new THREE.BoxGeometry(2.1, 4.4, .16); put(hall, silk, back, 0, DY + 3.6, z - 1.16); for (const x of [-1.08, 1.08]) box(hall, goldM, .09, 4.5, .24, x, DY + 3.6, z - 1.14); for (const y of [1.4, 5.85]) box(hall, goldM, 2.25, .09, .24, 0, DY + y, z - 1.14);
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 3 + r % 2; c++) put(hall, goldM, new THREE.SphereGeometry(.055, 8, 6), (c - (2 + r % 2) / 2) * .62, DY + 2 + r * .82, z - 1.06);
+  for (const s of [-1, 1]) { put(hall, goldM, new THREE.SphereGeometry(.24, 18, 14), s * 1.42, DY + 2.05, z + 1.36); put(hall, goldM, new THREE.SphereGeometry(.17, 14, 12), s * 2.34, DY + 7.2, z - 1.5); }
+  put(hall, goldM, new THREE.OctahedronGeometry(.42), 0, DY + 13.8, z - 1.6);
+}
+// Waterfalls off the cliff beside the stairs
+const fallU = { time: rainTime, dusk: duskU };
+for (const s of [-1, 1]) for (const [x, z, w, top] of [[38, 3, 9, 4], [55, -14, 6, -6]]) {
+  const g = new THREE.PlaneGeometry(w, 90, 10, 24), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const v = .5 - p.getY(i) / 90; p.setZ(i, 3 * Math.sqrt(v) * 4 + noise(p.getX(i) + 40, v * 9 + 40) * 1.4); p.setX(i, p.getX(i) * (1 + v * .7)); }
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: fallU, vertexShader: 'varying vec2 u;varying float d;void main(){u=uv;vec4 v=modelViewMatrix*vec4(position,1.);d=-v.z;gl_Position=projectionMatrix*v;}',
+    fragmentShader: `varying vec2 u;varying float d;uniform float time,dusk;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+void main(){float y=1.-u.y,q=pow(y+.02,.6);float a=n(vec2(u.x*26.,q*13.-time*2.6))*.6+n(vec2(u.x*60.,q*30.-time*4.6))*.4;float e=smoothstep(0.,.18,u.x+(a-.5)*.2)*smoothstep(1.,.82,u.x+(a-.5)*.2);
+vec3 c=mix(vec3(.12,.2,.19),vec3(.55,.68,.66),smoothstep(.3,.75,a));c=mix(c,c*vec3(1.2,.75,.6),dusk);gl_FragColor=vec4(c,e*(.35+.6*a)*smoothstep(1.,.45,y)*smoothstep(0.,.02,y)*exp(-d*.0035));}` }));
+  m.position.set(s * x, top - 45, z); outside.add(m); sprite(outside, cloudTex, 0x6f9088, .35, w * 5, 22, s * x, top - 78, z + 14, false);
+}
+
+/* ---------- Battlefield ---------- */
+const battle = window.makeCastleField({ THREE, group: field, land, stoneMaps, noise, cloudTex, sprite, flame: (x, y, z, k) => flameAt(field, x, y, z, k, true) });
+const forest = window.makeCastleForest({ THREE, renderer, near: land, outer: outside, noise, cloudTex, glowTex, sprite });
+
 /* ---------- King and guards ---------- */
 const SEAT = { top: DY + .97, front: -79.4, back: -81.8, half: 1.1, hip: 1.16 };
-const king = window.makeCastleKing({ THREE, renderer, scene, stepHeight, snapToStep, seat: SEAT, noise });
+const king = window.makeCastleKing({ THREE, env, scene, stepHeight, snapToStep, seat: SEAT, noise });
 const { makeHead, metal, trim } = king;
 const part = (parent, geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; };
 const cyl = (a, b, h, n = 14) => new THREE.CylinderGeometry(a, b, h, n);
@@ -513,41 +584,50 @@ const guards = [];
 }
 flush();
 
+/* ---------- Reflections: a small stand-in for the sky, seen in wet stone, water and metal ---------- */
+{
+  scene.environment = env;
+  for (const [m, k] of [[stone, .45], [paving, 1], [roofM, .6], [goldM, .7], [stoneIn, .12], [plain, .18], [bannerM, .2], [floor.material, .1]]) m.envMapIntensity = k;
+}
+
 /* ---------- Lights ---------- */
 const hemi = new THREE.HemisphereLight(0x5f8f86, 0x15201a, .6);
 const key = new THREE.DirectionalLight(0xffffff, 1);
-key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0008; key.shadow.normalBias = .04;
+key.castShadow = true; key.shadow.mapSize.setScalar(light ? 1024 : 2048); key.shadow.bias = -.0008; key.shadow.normalBias = .04;
 Object.assign(key.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 60 });
 const face = new THREE.DirectionalLight(0x7fb5b8, .7); face.position.set(-60, 70, 90);
-const torch = new THREE.PointLight(0xff9440, 0, 24, 1.6), fill = new THREE.PointLight(0xb8d8a8, 0, 22, 1.5), rim = new THREE.PointLight(0xffffff, 0, 13, 1.4), throneL = new THREE.PointLight(0xe8dc90, 0, 80, 1.3), doorL = new THREE.PointLight(0xffd070, 1.6, 60, 1.4);
-throneL.position.set(0, 26, -84); doorL.position.set(0, 20, 8);
-scene.add(hemi, key, key.target, face, torch, fill, rim, throneL, doorL);
+const torch = new THREE.PointLight(0xff9440, 0, 24, 1.6), fill = new THREE.PointLight(0xb8d8a8, 0, 22, 1.5), rim = new THREE.PointLight(0xffffff, 0, 13, 1.4), hearth = new THREE.PointLight(0xffd070, 1.6, 60, 1.4); // at the doors, then above the throne
+scene.add(hemi, key, key.target, face, torch, fill, rim, hearth);
 
 /* ---------- Post: bloom, tone curve, vignette ---------- */
-const RT = new THREE.WebGLRenderTarget(4, 4, { samples: 4, type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+const RT = new THREE.WebGLRenderTarget(4, 4, { samples: light ? 0 : 2, type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
 const composer = new THREE.EffectComposer(renderer, RT);
 composer.addPass(new THREE.RenderPass(scene, camera));
 const bloom = new THREE.UnrealBloomPass(new THREE.Vector2(256, 256), .38, .6, .8); composer.addPass(bloom);
 const finish = new THREE.ShaderPass({
-  uniforms: { tDiffuse: { value: null }, time: { value: 0 }, gain: { value: 1.25 } },
+  uniforms: { tDiffuse: { value: null }, time: { value: 0 }, gain: { value: 1.25 }, sun: { value: new THREE.Vector3() } },
   vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader: `uniform sampler2D tDiffuse;uniform float time,gain;varying vec2 u;
-void main(){vec3 c=texture2D(tDiffuse,u).rgb*gain;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(1./2.2));
+  fragmentShader: `uniform sampler2D tDiffuse;uniform float time,gain;uniform vec3 sun;varying vec2 u; // sun: place on screen, strength
+void main(){vec3 c=texture2D(tDiffuse,u).rgb;
+if(sun.z>.01){vec2 st=(sun.xy-u)/16.*.85;float j=fract(sin(dot(u,vec2(12.9898,78.233)))*43758.5453);vec2 p=u+st*j;vec3 s=vec3(0.);float w=1.;for(int i=0;i<16;i++){vec3 q=min(texture2D(tDiffuse,p).rgb,vec3(3.));s+=q*smoothstep(.7,1.8,dot(q,vec3(.4,.5,.1)))*w;w*=.93;p+=st;}c+=s*.03*sun.z*vec3(1.,.72,.45);}
+c*=gain;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(1./2.2));
 float g=dot(c,vec3(.3,.59,.11));c=mix(vec3(g),c,.86);c=mix(c,c*c*(3.-2.*c),.3);
 vec2 q=u-.5;c*=1.-dot(q,q)*.95;c+=(fract(sin(dot(u+fract(time),vec2(12.9898,78.233)))*43758.5453)-.5)*.022;gl_FragColor=vec4(c,1.);}`
 }); composer.addPass(finish);
 
 /* ---------- Camera route: t, camera xyz, look xyz, king z, frame shift ---------- */
 const R = [
-  [0,    5.5, 7, 163,   0, 31, 0,     134, .2],
-  [.5,   4.4, 4.1, 137,   0, 24, 0,     121, .06],
-  [1,    3, 3.5, 110,    0, 8, 50,     97, -.17],
-  [1.5, -2, 3.2, 81,    0, 11, 20,     68, 0],
-  [2,   -1.3, 2.7, 51,  0, 10, 6,      39, .17],
+  [0,    3.6, 4.6, 455,   0, 34, 0,     442, .1],
+  [.35, -4, 4.2, 389,   0, 28, 0,     376, -.1],
+  [.6,   3, 3.7, 331,   0, 10, 270,     318, -.12],
+  [1,    1.6, 3.4, 270,    0, 6, 220,     258, -.17],
+  [1.3, -1.6, 3.4, 212,    0, 8, 150,     200, -.15],
+  [1.6,  2.4, 3.3, 149,    0, 15, 40,     136, -.12],
+  [2,   -1.3, 2.7, 51,  0, 10, 6,      39, -.2],
   [2.5, -4, 4.7, 41,    0, 11, -4,     27, 0],
   [3,    5, 8.2, 29,    0, 14, -5,     15, -.17],
   [3.5,  1, 12.6, 16,  0, 16.5, -8,   3, 0],
-  [4,    0, 13.6, 4.5,  0, 17, -40,   -7.5, .15],
+  [4,    0, 13.6, 4.5,  0, 17, -40,   -7.5, -.2],
   [4.5,  1.5, 13.1, -9, 0, 18, -60,  -20, 0],
   [5,    4, 13, -22,    0, 17.5, -70, -32.5, -.17],
   [5.5,  0, 13.2, -36,  0, 17, -86,  -46, 0],
@@ -564,59 +644,122 @@ const curve = (c) => { // monotone cubic: smooth without overshoot
   return (t) => { let i = 0; while (i < n - 2 && t > x[i + 1]) i++; const h = x[i + 1] - x[i], s = clamp((t - x[i]) / h), a = s * s, b = a * s; return (2 * b - 3 * a + 1) * y[i] + (b - 2 * a + s) * h * m[i] + (3 * a - 2 * b) * y[i + 1] + (b - a) * h * m[i + 1]; };
 };
 const F = [1, 2, 3, 4, 5, 6, 7, 8].map(curve);
+const SIT_FROM = 6.6; // past this point of the story he goes to the throne
+// The part of the route that belongs to a place on the walk, so the camera keeps to the king
+const routeAt = (z) => { let a = 0, b = SIT_FROM; for (let i = 0; i < 22; i++) { const m = (a + b) / 2; if (F[6](m) > z) a = m; else b = m; } return (a + b) / 2; };
 
 /* ---------- Frame ---------- */
 const mouse = { x: 0, y: 0, sx: 0, sy: 0 }, ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -FLOOR - .4), hit = new THREE.Vector3();
-addEventListener('pointermove', (e) => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; }, { passive: true });
-let W = 0, H = 0, ratio = 1, t = scrollToT(), last = 0, flash = 0, nextFlash = 3, flare = 0, slow = 0, dirty = true;
+addEventListener('pointermove', (e) => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; }, listen);
+let W = 0, H = 0, ratio = 1, t = 0, last = 0, flash = 0, nextFlash = 3, flare = 0, slow = 0, dirty = true;
+const LOWEST = light ? .5 : .6, MOST_PIXELS = light ? 5e5 : 1.3e6; // however large the screen is
 const resize = () => {
   W = innerWidth; H = innerHeight; measure();
+  ratio = Math.min(ratio, Math.sqrt(MOST_PIXELS / (W * H)));
   renderer.setPixelRatio(ratio); renderer.setSize(W, H, false); composer.setPixelRatio(ratio); composer.setSize(W, H);
   camera.aspect = W / H; dustU.px.value = ratio * H / 900 * 2; dirty = true;
 };
-ratio = Math.min(devicePixelRatio || 1, 1.25); resize(); addEventListener('resize', resize);
-addEventListener('scroll', () => { dirty = true; }, { passive: true });
+ratio = Math.min(devicePixelRatio || 1, 1.25); resize(); addEventListener('resize', resize, listen);
+addEventListener('scroll', () => { dirty = true; }, listen);
 // Images, fonts and "show more" buttons change the page height
-new ResizeObserver(() => { if (running) { measure(); dirty = true; } }).observe(document.body);
+const pageSize = new ResizeObserver(() => { if (running) { measure(); dirty = true; } }); pageSize.observe(document.body);
+const fogW = new THREE.Color(.052, .078, .098), fogD = new THREE.Color(.2, .092, .062), keyD = new THREE.Color(1, .56, .27), smokeA = new THREE.Color(0x232a28), smokeD = new THREE.Color(.13, .075, .06), sunAt = new THREE.Vector3();
 const fogA = new THREE.Color(0x0c2521), fogB = new THREE.Color(0x0e1a0d), keyA = new THREE.Color(0xa9d8c4), keyB = new THREE.Color(0xe6dfb4), col = new THREE.Color();
-let running = true, pace = 0, compiled = false, handle = 0;
+let running = true, compiled = false, handle = 0, shadowTurn = false;
+
+/* ---------- Who steers ---------- */
+const player = window.makeCastlePlayer({ blocked, stepHeight, FIELD }), me = player.king;
+const view = window.makeCastleCamera({ THREE, camera, cameraBlocked });
+const FAR = 48, CUT_TIME = .3; // a longer jump through the story is a film cut, not a sprint
+let playing = false, wantSit = false, canSit = null, door = 0, cut = 0, cutDone = true, snap = true, resting = true;
+const input = window.makeCastleInput(canvas, { onLeave, onSit: () => sit() });
+const sit = () => { if (playing) wantSit = !wantSit && player.canSit(); };
+
+const settle = () => { // straight to his place in the story
+  const goal = scrollToT();
+  player.place(pathX(F[6](goal)), F[6](goal), Math.PI, goal > SIT_FROM); t = goal; door = me.z < 12 ? 1 : 0; snap = true;
+};
+const steerStory = (dt) => {
+  const goal = scrollToT(), seated = goal > SIT_FROM, z = F[6](goal), gap = z - me.z, far = Math.abs(gap);
+  if (cutDone && (far > FAR || Math.abs(me.x - pathX(me.z)) > 2.5)) cutDone = false;
+  if (!cutDone) {
+    cut = Math.min(1, cut + dt / CUT_TIME);
+    if (cut === 1) { // walk the last few steps into the new shot
+      const back = gap > 0 ? -1 : 1, from = clamp(z + back * 6, -72, 444); player.place(pathX(from), from, back > 0 ? Math.PI : 0);
+      door = me.z < 12 ? 1 : 0; t = routeAt(me.z); snap = true; cutDone = true;
+    }
+  } else cut = Math.max(0, cut - dt / .7);
+  if (seated) return { sit: true };
+  resting = far < (resting ? .6 : .1);
+  if (resting) return { face: Math.PI }; // towards the castle
+  return { x: clamp(pathX(me.z + Math.sign(gap) * 3) - me.x, -4, 4), z: Math.sign(gap) * 3.4, pace: far < 7 ? clamp(far * .55, .22, 1) : 1 + smooth(7, 16, far) };
+};
+const steerPlay = () => {
+  const { right, ahead, pace } = input.steer(), yaw = view.yaw(), bx = Math.sin(yaw), bz = Math.cos(yaw);
+  if (pace && player.isSeated()) wantSit = false;
+  const prompt = wantSit || player.isSeated() ? 'stand' : player.canSit() ? 'sit' : '';
+  if (prompt !== canSit) onPrompt(canSit = prompt);
+  return { x: bz * right - bx * ahead, z: -bx * right - bz * ahead, pace, sit: wantSit };
+};
+const at = new THREE.Vector3(), look = new THREE.Vector3();
 
 const draw = (time, dt) => {
-  const portrait = clamp((1.25 - W / H) / .6);
-  const [cx, cy, cz, lx, ly, lz, kz, shift] = F.map((f) => f(t));
-  const inside = smooth(12, -8, cz);
-  const ease = calm ? 0 : clamp(dt * 3); mouse.sx += (mouse.x - mouse.sx) * ease; mouse.sy += (mouse.y - mouse.sy) * ease;
-  camera.fov = mix(45, 60, portrait);
-  camera.position.set(cx * (1 - portrait * .75) + mouse.sx * .5, cy - mouse.sy * .25 + (calm ? 0 : Math.sin(time * .6) * .04), cz);
-  camera.lookAt(lx, ly, lz);
-  camera.setViewOffset(W, H, -shift * W * (1 - portrait), portrait * H * .2, W, H);
-  camera.updateMatrixWorld();
-  outside.visible = cz > -6; hall.visible = t > 2.9;
+  const still = calm && !playing, portrait = clamp((1.25 - W / H) / .6);
+  if (!still) {
+    player.update(dt, playing ? steerPlay() : steerStory(dt), door);
+    door = clamp(door + (me.z < 12 ? dt : -dt) / 1.9);
+  }
+  const { x: kx, z: kz, sit: seated, wake } = me;
 
-  // King: he turns and sits near the end, then wakes
-  const turn = smooth(6.55, 6.76, t), sit = smooth(6.72, 6.95, t), wake = smooth(7.2, 7.5, t), y = ground(kz);
-  king.update(dt, time, { z: kz, turn, sit, wake, wind: (1 - inside) * .8 + .05, glow: wake + flare * .8, still: calm });
+  // Camera: composed shots tied to where he is, or the game camera
+  const along = me.z < -76 && !playing ? Math.max(SIT_FROM, scrollToT()) : routeAt(kz);
+  t = snap || still ? along : t + clamp(along - t, -dt * .9, dt * .9);
+  const height = king.root.position.y;
+  if (playing) view.play(dt, { king: me, height, turn: input.takeTurn(), wide: 1 + portrait * .25, gait: king.gait() });
+  const ease = still ? 0 : clamp(dt * 3); mouse.sx += (mouse.x - mouse.sx) * ease; mouse.sy += (mouse.y - mouse.sy) * ease;
+  if (!playing) {
+    const [cx, cy, cz, lx, ly, lz, rz, shift] = F.map((f) => f(t)), close = mix(1, .76, smooth(.4, 1, t) * (1 - smooth(6, 6.4, t))); // nearer to him than the route was drawn
+    const bend = pathX(cz);
+    at.set(bend + cx * (1 - portrait * .75) + mouse.sx * .5, mix(stepHeight(cz) + 2.4, cy + (rz > FIELD ? stepHeight(cz, bend + cx) : 0), close) - mouse.sy * .25 + (calm ? 0 : Math.sin(time * .6) * .04), rz + (cz - rz) * close);
+    view.story(dt, { at, look: look.set(lx + pathX(lz), ly, lz), shift: shift * (1 - portrait), fov: mix(45, 60, portrait) }, snap || still);
+  }
+  view.apply(dt, W, H, playing ? 0 : portrait * .2); snap = false;
+  const cz = camera.position.z, inside = smooth(12, -8, cz), lookingOut = camera.matrixWorld.elements[10] < .35;
+  const dusk = smooth(205, 350, cz), wood = smooth(184, 215, cz) * smooth(352, 312, cz); duskU.value = dusk; // sunset over the battlefield, blue mist in the forest, then the storm
+  land.visible = cz > 165 || (lookingOut && cz > -6); field.visible = cz > 300 || (lookingOut && cz > 200);
+  if (land.visible) battle.ground.envMapIntensity = .12 + dusk * .48, forest.update(time, camera.position, col.setRGB(.16, .215, .25).lerp(smokeD, dusk * .8));
+  if (field.visible) battle.update(time, col.copy(smokeA).lerp(smokeD, dusk));
+  base.visible = rain.visible = cz > -6; outside.visible = cz > -6 || lookingOut; hall.visible = kz < 20 || cz < 12;
 
-  // Step edges light as he passes
+  const camSide = Math.atan2(camera.position.x - kx, cz - kz), aim = playing ? Math.atan2(Math.sin(camSide + Math.PI - me.yaw), Math.cos(camSide + Math.PI - me.yaw)) : 0;
+  king.update(dt, time, { ...me, look: Math.abs(aim) < 1.9 ? aim * .6 : 0, wind: (1 - inside) * .8 + .05, glow: wake + flare * .8, still });
+
+  // Step edges light as he passes, then dim behind him so they do not glare into the camera
   for (let i = 0; i < STEPS + DSTEPS; i++) {
     const dais = i >= STEPS, z = dais ? D0 - (i - STEPS) * (D0 - D1) / DSTEPS : S0 - i * (S0 - S1) / STEPS, on = smooth(z + 1.2, z - .6, kz), near = Math.exp(-(((kz - z) / 2.2) ** 2));
-    const e = dais ? Math.max(.4, on) : on; stepGlow.setColorAt(i, col.setRGB(1.5, .85, .22).multiplyScalar(.03 + e * .6 + near * 1.5));
+    const e = dais ? Math.max(.4, on) : on * mix(.12, 1, smooth(9, 1, z - kz)); stepGlow.setColorAt(i, col.setRGB(1.5, .85, .22).multiplyScalar(.03 + e * .38 + near * .75));
   }
   stepGlow.instanceColor.needsUpdate = true;
 
   // Fires catch as he approaches
   let warm = 0;
   for (const f of fires) {
-    const lit = f.z < -70 ? 1 : smooth(f.z + 13, f.z + 5, kz), fl = calm ? 1 : .85 + .15 * Math.sin(time * 11 + f.seed) + .1 * Math.sin(time * 23 + f.seed * 3);
-    f.f.material.opacity = (.02 + lit * .3) * fl; f.m.uniforms.lit.value = lit; f.m.uniforms.time.value = time;
-    if (f.z > -70) warm += lit * Math.exp(-(((kz - f.z) / 6) ** 2)) * .5;
+    const lit = f.always || f.z < -70 ? 1 : smooth(f.z + 13, f.z + 5, kz), fl = calm ? 1 : .85 + .15 * Math.sin(time * 11 + f.seed) + .1 * Math.sin(time * 23 + f.seed * 3);
+    const clear = smooth(2.5, 7, camera.position.distanceTo(f.f.position)); // a flame against the lens would white out the picture
+    f.f.material.opacity = (.02 + lit * .3) * fl * clear; f.m.uniforms.lit.value = lit * clear; f.m.uniforms.time.value = time;
+    if (f.z > -70) warm += lit * Math.exp(-(((kz - f.z) / 6) ** 2) - (f.always ? ((kx - f.x) / 6) ** 2 : 0)) * .5;
   }
-  torch.position.set(1.5, king.root.position.y + 5, kz + 1.5); torch.intensity = warm * 1.8;
+  torch.position.set(kx + 1.5, king.root.position.y + 5, kz + 1.5); torch.intensity = warm * 1.8; torch.color.setHex(0xff9440);
+  if (kz < WOOD.to && kz > WOOD.from - 4) { // the nearest green lantern lights him instead
+    const n = forest.lanterns.reduce((a, b) => (Math.hypot(b.x - kx, b.z - kz) < Math.hypot(a.x - kx, a.z - kz) ? b : a));
+    torch.position.set(n.x, n.y, n.z); torch.color.setHex(0x3cf08c); torch.intensity = .5 * smooth(11, 3, Math.hypot(n.x - kx, n.z - kz));
+  }
 
   // Doors and the light behind them
-  const open = smooth(3.15, 3.8, t);
+  const open = smooth(0, 1, door);
   for (const d of doors) d.p.rotation.y = d.s * open * 1.62;
-  seam.material.opacity = smooth(2.95, 3.4, t) * (1 - smooth(-2, 6, 6 - cz)) * .3 + smooth(3, 3.5, t) * (1 - inside) * .12;
+  // gone by the time he walks through it
+  seam.material.opacity = (smooth(2.95, 3.4, t) * (1 - smooth(-2, 6, 6 - cz)) * .3 + smooth(3, 3.5, t) * (1 - inside) * .12) * smooth(-1, 8, kz);
 
   // Windows wake one by one
   for (const w of wins) {
@@ -626,50 +769,54 @@ const draw = (time, dt) => {
   }
   halo.material.opacity = (.13 + wake * .05 + flare * .3) * inside;
   for (const { g, head, s } of guards) {
-    const near = smooth(15, 7, Math.abs(kz - g.position.z)) * (kz > -72 ? 1 : 0) + (kz <= -72 ? 1 : 0), a = Math.atan2((g.position.z - kz) * s, 6.2);
+    const near = smooth(15, 7, Math.abs(kz - g.position.z)) * (kz > -72 ? 1 : 0) + (kz <= -72 ? 1 : 0), a = Math.atan2((g.position.z - kz) * s, Math.max(1, 6.2 - kx * s));
     head.h.rotation.y = clamp(a, -1.15, 1.15) * near; head.h.rotation.x = mix(.28, .02, near); head.eyes.forEach((e) => e.color.setRGB(2.4, 1.5, .35).multiplyScalar(.1 + near));
   }
 
   // Atmosphere
-  scene.fog.color.lerpColors(fogA, fogB, inside); scene.fog.density = mix(.0036, .0085, inside); renderer.setClearColor(scene.fog.color);
+  scene.fog.color.lerpColors(fogA, fogB, inside).lerp(fogD, dusk).lerp(fogW, wood * (1 - dusk * .55)); scene.fog.density = mix(mix(mix(.0036, .0021, dusk), .0082, wood), .0085, inside); renderer.setClearColor(scene.fog.color);
   hemi.intensity = mix(.62, .34, inside) + flare * .5; hemi.color.lerpColors(col.set(0x6aa196), fogB.clone().set(0xa3b98a), inside);
-  key.color.lerpColors(keyA, keyB, inside); key.intensity = mix(1.5, .85, inside);
-  key.target.position.set(0, king.root.position.y + 1, kz); key.position.set(mix(9, 3, inside), key.target.position.y + mix(15, 17, inside), kz - mix(15, 13, inside));
-  face.intensity = (1 - inside) * .75 + flash * 1.6;
-  fill.position.set(cx * .6 + 2, king.root.position.y + 4.5, kz + 6.5); fill.intensity = mix(.6, .6, inside) + sit * 1.1;
-  rim.position.set(-3.2, y + 5.2, kz - 3.4 * (sit > .5 ? -.2 : 1)); rim.intensity = mix(1.5, 1.7, inside); rim.color.lerpColors(keyA, keyB, inside);
-  throneL.intensity = inside * (.75 + flare * 2); doorL.intensity = 1.5 * (1 - inside); sky.position.copy(camera.position);
-  skyU.time.value = rainU.time.value = time; rainU.cam.value.copy(camera.position); skyU.flash.value = flash; dustU.time.value = time; dustU.flare.value = flare; finish.uniforms.time.value = calm ? 0 : time % 10;
-  finish.uniforms.gain.value = mix(1.6, 1.5, inside);
+  key.color.lerpColors(keyA, keyB, inside); key.color.lerp(keyD, dusk); key.intensity = mix(mix(1.5, 1.9, dusk), .85, inside);
+  key.target.position.set(kx, king.root.position.y + 1, kz); key.position.set(kx + mix(mix(9, -9, dusk), 3, inside), key.target.position.y + mix(mix(15, 8.5, dusk), 17, inside), kz - mix(mix(15, 20, dusk), 13, inside));
+  face.intensity = (1 - inside) * .75 + flash * 1.6; face.color.set(0x7fb5b8).lerp(col.set(0x8a7f9c), dusk);
+  // Fill from the camera's side, rim from behind him, whichever way the camera looks
+  const ux = Math.sin(camSide), uz = Math.cos(camSide), rimBack = mix(-3.4, .7, seated);
+  fill.position.set(kx + ux * 6.5 + uz * 2, king.root.position.y + 4.5, kz + uz * 6.5 - ux * 2); fill.intensity = .6 + seated * 1.1;
+  rim.position.set(kx + ux * rimBack - uz * 3.2, king.root.position.y + 5.2, kz + uz * rimBack + ux * 3.2); rim.intensity = mix(1.5, 1.7, inside); rim.color.lerpColors(keyA, keyB, inside);
+  const home = inside > .5; hearth.position.set(0, home ? 26 : 20, home ? -84 : 8); hearth.color.setHex(home ? 0xe8dc90 : 0xffd070); hearth.distance = home ? 80 : 60; hearth.intensity = home ? (inside * 2 - 1) * (.75 + flare * 2) : 1.5 * (1 - inside * 2); sky.position.copy(camera.position);
+  skyU.time.value = rainU.time.value = rainTime.value = time; rainU.cam.value.copy(camera.position); skyU.flash.value = flash; dustU.time.value = time; dustU.flare.value = flare; finish.uniforms.time.value = calm ? 0 : time % 10;
+  sunAt.copy(SUN).multiplyScalar(900).add(camera.position).project(camera); finish.uniforms.sun.value.set(sunAt.x * .5 + .5, sunAt.y * .5 + .5, sunAt.z < 1 ? dusk * smooth(1.6, .8, Math.max(Math.abs(sunAt.x), Math.abs(sunAt.y))) : 0);
+  rainU.amount.value = (1 - dusk * .85) * (1 - wood * .6);
+  finish.uniforms.gain.value = mix(1.6, 1.5, inside) * (1 - smooth(0, 1, cut));
   for (const { m, x, v } of mist) m.position.x = x + Math.sin(time * .03 * v + x) * 14;
   if (hall.visible) { ray.setFromCamera({ x: mouse.x, y: -mouse.y }, camera); if (ray.ray.intersectPlane(plane, hit)) dustU.mouse.value.lerp(hit, .15); }
+  renderer.shadowMap.needsUpdate = still || (shadowTurn = !shadowTurn);
   if (compiled) composer.render();
 };
 const frame = (ms) => {
   if (!running) return;
   handle = requestAnimationFrame(frame);
-  const now = ms / 1000, raw = now - last, dt = Math.min(raw, .1); last = now;
-  const goal = scrollToT();
-  if (calm) { if (!dirty && flare < .01) return; t = goal; flare *= .9; dirty = false; return draw(2, .016); }
-  // Travel at a natural walking pace for small scrolls, and catch up smoothly on big ones
-  const far = Math.abs(F[6](goal) - F[6](t)), left = Math.abs(goal - t);
-  if (left < .0004) { t = goal; pace = 0; }
-  else {
-    pace += (Math.max(1.9, far * 1.25) - pace) * clamp(dt * 5);
-    const k = far > .02 ? pace * dt / far : 0, seated = Math.min(t, goal) > 6.5 || far < .02 ? Math.max(.22, left * 1.6) * dt / left : 0;
-    t += (goal - t) * Math.min(1, Math.max(k, seated));
-  }
+  const now = ms / 1000, raw = now - last, dt = clamp(raw, 0, .1); last = now; // the first frame can be stamped before the loop began
+  if (calm && !playing) { if (!dirty && flare < .01) return; settle(); flare *= .9; dirty = false; return draw(2, .016); }
   flash *= Math.exp(-dt * 3.2); flare *= Math.exp(-dt * .9);
-  if (now > nextFlash) { if (t < 2.5) flash = 1; nextFlash = now + 7 + Math.random() * 6; }
+  if (now > nextFlash) { if (t < 2.5 && duskU.value < .5) flash = 1; nextFlash = now + 7 + Math.random() * 6; }
   // Drop resolution on slow machines
-  if (raw < .5) { slow = slow * .96 + raw * .04; if (now > 4 && slow > .03 && ratio > .7) { ratio = Math.max(.7, ratio * .8); slow = .016; resize(); } }
+  if (raw < .5) { slow = slow * .97 + Math.min(raw, .05) * .03; if (now - begun > 5 && slow > .034 && ratio > LOWEST) { ratio = Math.max(LOWEST, ratio * .88); slow = .02; resize(); } }
   draw(now, dt);
 };
-const loop = () => { cancelAnimationFrame(handle); last = performance.now() / 1000; handle = requestAnimationFrame(frame); };
-// Shaders compile in the background, so the page can still be scrolled while they do
-draw(0, .016);
-renderer.setRenderTarget(composer.readBuffer);
-const ready = renderer.compileAsync(scene, camera).then(() => {
+let begun = 0;
+const loop = () => { cancelAnimationFrame(handle); begun = performance.now() / 1000; last = performance.now() / 1000; handle = requestAnimationFrame(frame); };
+// Every plain material gets the same set of (blank) textures, so that dozens of them share one shader
+{
+  const blank = (v, srgb) => { const x = new THREE.DataTexture(new Uint8Array([v, v, v, 255]), 1, 1); if (srgb) x.colorSpace = THREE.SRGBColorSpace; x.needsUpdate = true; return x; }, white = blank(255, true), full = blank(255), level = blank(128);
+  scene.traverse((o) => { const m = o.material; if (!m || m.type !== 'MeshStandardMaterial') return; m.map ||= white; m.roughnessMap ||= full; m.metalnessMap ||= full; if (!m.normalMap) m.bumpMap ||= level; });
+}
+// Shaders are prepared in the background, one part of the world at a time: a single long job can make
+// the browser think the graphics card has hung
+settle(); draw(0, .016);
+const prepare = async (part) => { if (stopped.signal.aborted) return; renderer.setRenderTarget(composer.readBuffer); const done = renderer.compileAsync(part, camera, scene); renderer.setRenderTarget(null); await done; };
+const ready = [king.root, land, field, outside, base, hall, scene].reduce((before, part) => before.then(() => prepare(part)), Promise.resolve()).then(() => {
+  if (stopped.signal.aborted) return;
   renderer.setRenderTarget(null); compiled = dirty = true; draw(performance.now() / 1000, .016); if (running) loop();
 });
 return {
@@ -678,8 +825,18 @@ return {
   setActive: (on) => {
     if (on === running) return;
     running = on;
-    if (on) { resize(); t = scrollToT(); if (compiled) loop(); }
-  }
+    if (on) { resize(); settle(); if (compiled) loop(); }
+  },
+  // Hands the king to the visitor, or back to the story
+  setPlaying: (on) => {
+    if (on === playing) return;
+    playing = on; wantSit = on && player.isSeated(); canSit = null; cut = 0; cutDone = true; dirty = true;
+    input.setActive(on);
+    if (on) view.startPlay(me, king.root.position.y); else view.change();
+  },
+  sit,
+  // For good, once the graphics context is gone
+  stop: () => { running = playing = false; cancelAnimationFrame(handle); input.setActive(false); stopped.abort(); pageSize.disconnect(); renderer.dispose(); }
 };
 };
 }
