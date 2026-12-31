@@ -3,6 +3,8 @@
 }
 
 .contact__panel {
+    position: relative;
+    isolation: isolate; /* keeps the ripple between the panel and its content */
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 3.5rem;
@@ -90,8 +92,84 @@
 }
 
 .contact__send {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    column-gap: 0.5rem;
     justify-self: start;
+    min-width: 10.5rem; /* same width for every label */
     padding: 0.95rem 1.6rem;
+}
+
+.contact__spinner {
+    width: 1em;
+    height: 1em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: contact-spin .7s linear infinite;
+}
+
+.contact__check {
+    font-size: 1.25em;
+    animation: contact-check .35s cubic-bezier(.3, 1.6, .5, 1);
+}
+
+@keyframes contact-spin {
+    to {
+        transform: rotate(1turn);
+    }
+}
+
+@keyframes contact-check {
+    from {
+        transform: scale(0);
+    }
+}
+
+/* One ring of lime grid that spreads from the send button when a message goes out.
+   Based on Aceternity UI's Background Ripple. */
+@property --ripple {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
+
+.contact__ripple {
+    --ring: radial-gradient(circle at 60% 85%, transparent calc(var(--ripple) - 160px), #000 var(--ripple), transparent calc(var(--ripple) + 40px));
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background:
+        linear-gradient(hsl(75 45% 60%) 1px, transparent 1px) 0 0 / 32px 32px,
+        linear-gradient(90deg, hsl(75 45% 60%) 1px, transparent 1px) 0 0 / 32px 32px,
+        hsl(75 60% 85%);
+    -webkit-mask-image: var(--ring);
+    mask-image: var(--ring);
+    opacity: 0;
+    pointer-events: none;
+    animation: contact-ripple 1.6s ease-out;
+}
+
+@keyframes contact-ripple {
+    from {
+        --ripple: 0px;
+        opacity: 1;
+    }
+    60% {
+        opacity: 1;
+    }
+    to {
+        --ripple: 1100px;
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .contact__spinner, .contact__check, .contact__ripple {
+        animation: none;
+    }
 }
 
 .contact__send:disabled {

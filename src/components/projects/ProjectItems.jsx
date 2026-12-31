@@ -1,15 +1,35 @@
-import React from 'react';
+import React, { useRef } from 'react';
+import useSeen from '../shared/useSeen';
 import ProjectImage from './ProjectImage';
 import loadProjectPage from './loadProjectPage';
 
-// Stand-in cover for a command-line project that has no screenshot yet
-export const TerminalCover = () => (
-    <pre className="project__terminal" aria-hidden="true">
-        <em>$</em>{" reno new\nStack? "}<em>Next.js + FastAPI</em>{"\nWhat are we building?\n"}
-        <em>&gt;</em>{" a booking app with login\n"}
-        <em>✓</em>{" Scaffold project\n"}<em>✓</em>{" Write routes and pages"}
-    </pre>
-);
+// The example session from Reno's landing page: [mark, text, seconds until the line appears]
+const SESSION = [
+    ["$", "my-code", 0.3],
+    [">", "Find the authentication bug, fix it, and run the tests.", 1.2],
+    ["●", "Reading src/auth/", 3],
+    ["●", "Searching 42 files", 3.6],
+    ["●", "Editing middleware.ts", 4.4],
+    ["●", "Running tests", 5.2],
+    ["✓", "Authentication bug fixed", 6.4],
+    ["✓", "18 tests passed", 6.8],
+];
+
+// Terminal cover for command-line projects. Plays once, the first time it is mostly in view.
+export const TerminalCover = () => {
+    const ref = useRef(null);
+    const seen = useSeen(ref, 0.6);
+
+    return (
+        <pre ref={ref} className={seen ? "project__terminal project__terminal--play" : "project__terminal"} aria-hidden="true">
+            {SESSION.map(([mark, text, delay]) => (
+                <span className="project__line" style={{ animationDelay: `${delay}s` }} key={text}>
+                    <em>{mark}</em> <span style={{ animationDelay: `${delay}s` }}>{text}</span>
+                </span>
+            ))}
+        </pre>
+    );
+};
 
 // Screenshots are wider than the covers they fill, so these are the drawn widths, not the card widths
 const COVER_SIZES = "(max-width: 576px) 390px, 640px";
@@ -24,7 +44,7 @@ const actionLabel = ({ live, github }) => (live ? "Live demo" : github ? "Source
 const ProjectCard = ({ item, small }) => (
     <article className={small ? "project__card project__card--small" : "project__card"} onPointerEnter={preload} onFocus={preload}>
         <div className="project__cover">
-            {item.image
+            {item.image && !item.terminalCover
                 ? <ProjectImage src={item.image} folder="card" sizes={small ? SMALL_COVER_SIZES : COVER_SIZES} loading="lazy" style={{ objectPosition: item.imagePosition }} />
                 : <TerminalCover />}
             {!small && <span className="project__label">{item.label}</span>}

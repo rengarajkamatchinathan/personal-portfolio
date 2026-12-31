@@ -1,65 +1,86 @@
-import React, {useEffect, useState} from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import './header.css';
 import { HiOutlineHome, HiOutlineUser, HiOutlineBadgeCheck, HiOutlinePhotograph, HiOutlinePencilAlt, HiOutlineMail, HiX, HiOutlineMenu } from "react-icons/hi";
 import { profile } from "../../data/profile";
 import EncryptedLink from "../shared/EncryptedLink";
 
+const LINKS = [
+    { id: "home", text: "Home", Icon: HiOutlineHome },
+    { id: "about", text: "About", Icon: HiOutlineUser },
+    { id: "skills", text: "Skills", Icon: HiOutlineBadgeCheck },
+    { id: "portfolio", text: "Projects", Icon: HiOutlinePhotograph },
+    { id: "blog", text: "Blog", Icon: HiOutlinePencilAlt },
+    { id: "contact", text: "Contact", Icon: HiOutlineMail },
+];
 
-const Header = () => {
+const READING_LINE = 0.4; // a section counts as current once its top passes this far down the screen
+
+// The link that a separate page belongs to
+const linkOfPage = (page) =>
+    (page.startsWith("#/projects/") && "portfolio") || (page.startsWith("#/blog/") && "blog") || "about";
+
+const currentSection = () => {
+    const line = window.innerHeight * READING_LINE;
+    const passed = [...document.querySelectorAll("main > section[id]")].filter((el) => el.getBoundingClientRect().top <= line);
+    return passed.length ? passed[passed.length - 1].id : "home";
+};
+
+// On larger screens the bar shrinks to a pill once the page scrolls, and a marker slides to the
+// section in view. Based on Aceternity UI's Resizable Navbar.
+const Header = ({ page }) => {
     const [scrolled, setScrolled] = useState(false);
+    const [section, setSection] = useState("home");
+    const[Toggle, showMenu] = useState(false);
+    const listRef = useRef(null);
+    const markerRef = useRef(null);
+    // Sections without a link of their own, such as Experience, leave no link active
+    const active = page ? linkOfPage(page) : section;
 
     useEffect(() => {
-        const onScroll = () => setScrolled(window.scrollY >= 80);
-        onScroll();
-        window.addEventListener("scroll", onScroll, { passive: true });
-        return () => window.removeEventListener("scroll", onScroll);
-    }, []);
+        const update = () => {
+            setScrolled(window.scrollY >= 80);
+            if (!page) setSection(currentSection());
+        };
+        update();
+        window.addEventListener("scroll", update, { passive: true });
+        return () => window.removeEventListener("scroll", update);
+    }, [page]);
 
-    const[Toggle, showMenu] = useState(false);
-    const[activeNav, setActiveNav] = useState("#home");
+    // Again whenever the list changes size, for example when the web font arrives
+    useLayoutEffect(() => {
+        const place = () => {
+            const link = listRef.current.querySelector(".active-link");
+            const { style } = markerRef.current;
+            style.opacity = link ? 1 : 0;
+            if (!link) return;
+            style.width = `${link.offsetWidth}px`;
+            style.transform = `translateX(${link.offsetLeft}px)`;
+        };
+        place();
+        const observer = new ResizeObserver(place);
+        observer.observe(listRef.current);
+        return () => observer.disconnect();
+    }, [active]);
 
     return(
         <header className={scrolled ? "header scroll-header" : "header"}>
             <nav className="nav container">
                 <EncryptedLink href="#home" className="nav__logo" text={profile.brand} />
                 <div className={Toggle ? "nav__menu show-menu" : "nav__menu"}>
-                    <ul className="nav__list grid">
-                        <li className="nav__item">
-                            <EncryptedLink text="Home" href="#home" onClick={() => setActiveNav("#home")} 
-                            className={activeNav === "#home" ? "nav__link active-link" : "nav__link"}>
-                                <HiOutlineHome className="nav__icon"/>
-                            </EncryptedLink>
-                        </li>
-                        <li className="nav__item">
-                            <EncryptedLink text="About" href="#about" onClick={() => setActiveNav("#about")} 
-                            className={activeNav === "#about" ? "nav__link active-link" : "nav__link"}>
-                                <HiOutlineUser className="nav__icon"/>
-                            </EncryptedLink>
-                        </li>
-                        <li className="nav__item">
-                            <EncryptedLink text="Skills" href="#skills" onClick={() => setActiveNav("#skills")} 
-                            className={activeNav === "#skills" ? "nav__link active-link" : "nav__link"}>
-                                <HiOutlineBadgeCheck className="nav__icon"/>
-                            </EncryptedLink>
-                        </li>
-                        <li className="nav__item">
-                            <EncryptedLink text="Projects" href="#portfolio" onClick={() => setActiveNav("#portfolio")} 
-                            className={activeNav === "#portfolio" ? "nav__link active-link" : "nav__link"}>
-                                <HiOutlinePhotograph className="nav__icon"/>
-                            </EncryptedLink>
-                        </li>
-                        <li className="nav__item">
-                            <EncryptedLink text="Blog" href="#blog" onClick={() => setActiveNav("#blog")} 
-                            className={activeNav === "#blog" ? "nav__link active-link" : "nav__link"}>
-                                <HiOutlinePencilAlt className="nav__icon"/>
-                            </EncryptedLink>
-                        </li>
-                        <li className="nav__item">
-                            <EncryptedLink text="Contact" href="#contact" onClick={() => setActiveNav("#contact")} 
-                            className={activeNav === "#contact" ? "nav__link active-link" : "nav__link"}>
-                                <HiOutlineMail className="nav__icon"/>
-                            </EncryptedLink>
-                        </li>
+                    <ul className="nav__list grid" ref={listRef}>
+                        <li className="nav__marker" ref={markerRef} aria-hidden="true"></li>
+                        {LINKS.map(({ id, text, Icon }) => (
+                            <li className="nav__item" key={id}>
+                                <EncryptedLink
+                                    text={text}
+                                    href={`#${id}`}
+                                    className={active === id ? "nav__link active-link" : "nav__link"}
+                                    aria-current={active === id ? "true" : undefined}
+                                >
+                                    <Icon className="nav__icon"/>
+                                </EncryptedLink>
+                            </li>
+                        ))}
                     </ul>
                     <HiX className="nav__close" onClick={() => showMenu(!Toggle)} />
                 </div>
@@ -71,4 +92,4 @@ const Header = () => {
     )
 }
 
-export default Header
+export default Header;

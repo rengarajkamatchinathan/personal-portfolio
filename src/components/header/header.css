@@ -25,6 +25,10 @@
     column-gap: 2rem;
 }
 
+.nav__marker {
+    display: none;
+}
+
 .nav__link {
     display: flex;
     flex-direction: column;
@@ -44,9 +48,66 @@
     color: var(--title-color-dark);
 }
 
-/* CHANGE HEADER */
-.scroll-header {
-    box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+/* LARGER SCREENS: a marker behind the current link, and a pill once the page scrolls */
+@media screen and (min-width: 769px) {
+    .header {
+        transition: background-color .3s;
+    }
+
+    .nav {
+        border: 1px solid transparent;
+        border-radius: 99px;
+        transition: max-width .4s cubic-bezier(.3, 0, .2, 1), height .4s, margin-top .4s, padding .4s, background-color .3s, box-shadow .3s;
+    }
+
+    .nav__list {
+        position: relative;
+        column-gap: 0.25rem;
+    }
+
+    .nav__link {
+        position: relative;
+        padding: 0.35rem 0.9rem;
+        border-radius: 99px;
+    }
+
+    .nav__marker {
+        display: block;
+        position: absolute;
+        inset: 0 auto 0 0;
+        border-radius: 99px;
+        background-color: hsl(75, 62%, 86%);
+        transition: transform .35s cubic-bezier(.3, 0, .2, 1), width .35s cubic-bezier(.3, 0, .2, 1), opacity .25s;
+    }
+
+    .active-link, .active-link:hover {
+        color: hsl(75, 65%, 19%);
+    }
+
+    /* Only the pill itself catches clicks, not the empty space beside it */
+    .scroll-header {
+        background-color: transparent;
+        pointer-events: none;
+    }
+
+    .scroll-header .nav {
+        max-width: 720px;
+        height: 3.25rem;
+        margin-top: 0.75rem;
+        padding: 0 0.6rem 0 1.4rem;
+        border-color: rgba(0, 0, 0, 0.1);
+        background-color: rgb(255 255 255 / 88%);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 10px 30px -14px rgb(0 0 0 / 35%);
+        pointer-events: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .header, .nav, .nav__marker {
+        transition: none;
+    }
 }
 
 /* BREAK POINTS */
@@ -54,6 +115,10 @@
     .header {
         top: initial;
         bottom: 0;
+    }
+
+    .scroll-header {
+        box-shadow: 0 1px 4px rgba(0,0,0,0.15);
     }
 
     .nav {

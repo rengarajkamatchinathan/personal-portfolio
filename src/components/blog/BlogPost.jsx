@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import "./blog.css";
 import { HiOutlineArrowSmLeft } from "react-icons/hi";
+import CodeBlock from "./CodeBlock";
 
 const inline = (text) =>
     text.split(/\*\*(.+?)\*\*/).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
@@ -17,10 +18,17 @@ const renderBlock = (block, key) => {
     return <p key={key}>{inline(block)}</p>;
 };
 
+const FENCE = /```(\w*)\n([\s\S]*?)```/g;
+// Fenced blocks with only blank space between them belong together and become tabs
+const FENCE_GROUP = /((?:```\w*\n[\s\S]*?```\s*)+)/;
+
 // Odd parts are fenced code; the rest splits on blank lines, with each heading as its own block.
 const renderMarkdown = (markdown) =>
-    markdown.split(/```\w*\n([\s\S]*?)```/).map((part, i) => {
-        if (i % 2) return <pre key={i} tabIndex={0}><code>{part.trim()}</code></pre>;
+    markdown.split(FENCE_GROUP).map((part, i) => {
+        if (i % 2) {
+            const files = [...part.matchAll(FENCE)].map(([, language, code]) => ({ language: language || "code", code: code.trim() }));
+            return <CodeBlock files={files} key={i} />;
+        }
         return part
             .replace(/^(#+ .*)$/gm, "$1\n")
             .split(/\n{2,}/)

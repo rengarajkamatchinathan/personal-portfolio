@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import "./story.css";
 import { HiOutlineArrowSmLeft } from "react-icons/hi";
+import RichText from "../shared/RichText";
 import { about } from "../../data/about";
 import { profile } from "../../data/profile";
 
@@ -79,7 +80,7 @@ const Story = () => {
                         {storySections.map(({ path, title, paragraphs }) => (
                             <section className="story__section" data-chapter={path} key={path}>
                                 <h2 className="story__title">{title}</h2>
-                                {paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                                {paragraphs.map((paragraph) => <p key={paragraph}><RichText text={paragraph} /></p>)}
                             </section>
                         ))}
                     </div>
