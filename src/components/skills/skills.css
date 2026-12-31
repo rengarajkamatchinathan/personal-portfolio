@@ -1,173 +1,289 @@
+.skills__heading {
+    margin-bottom: 2.5rem;
+    font-size: var(--h1-font-size);
+    line-height: 1.15;
+    text-align: center;
+    text-wrap: balance;
+}
+
 .skills__container {
     max-width: 1120px;
 }
 
-/* The 1px gaps over a grey background draw the divider lines */
 .skills__panel {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.875rem;
+}
+
+.skills__column {
+    --head: #d9ec9e;
+    --dots: #64791f;
     overflow: hidden;
-    background-color: rgba(0, 0, 0, 0.1);
+    background-color: var(--container-color);
     border: 1px solid rgba(0, 0, 0, 0.12);
     border-radius: 1.25rem;
 }
 
-.skills__column {
+.skills__column:nth-child(2) { --head: #c9dc8b; }
+.skills__column:nth-child(3) { --head: #b7d06b; }
+.skills__column:nth-child(4) { --head: #2b3018; --dots: #c9dc8b; }
+
+/* Header */
+.skills__head {
     position: relative;
-    background-color: var(--container-color);
-    padding: 2rem 1.75rem;
+    isolation: isolate;
+    padding: 1.25rem 1.375rem;
+    background-color: var(--head);
+    color: #3d4720;
 }
 
-.skills__column::before {
+/* A dot pattern that spreads out from the pointer */
+@property --spread {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
+
+.skills__head::before {
+    --spread: 0px;
+    --mask: radial-gradient(circle at var(--x, 50%) min(var(--y, 0px), 100%), #000, transparent var(--spread));
     content: "";
     position: absolute;
     inset: 0;
-    background: radial-gradient(260px circle at var(--x, 50%) var(--y, 0), hsla(75, 46%, 51%, 0.18), transparent 70%);
+    z-index: -1;
+    background: radial-gradient(circle, var(--dots) 1.3px, transparent 1.6px) 0 0 / 9px 9px;
+    -webkit-mask-image: var(--mask);
+    mask-image: var(--mask);
     opacity: 0;
-    transition: opacity 0.3s;
-    pointer-events: none;
-}
-
-.skills__column:hover::before {
-    opacity: 1;
-}
-
-.skills__head {
-    position: relative;
-    margin-bottom: var(--mb-1-5);
+    transition: --spread .6s cubic-bezier(.2, .8, .2, 1), opacity .3s;
 }
 
 .skills__title {
-    font-size: var(--small-font-size);
+    font-size: 1.125rem;
     font-weight: var(--font-bold);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    line-height: 1.3;
 }
 
-.skills__count {
-    font-size: var(--smaller-font-size);
+/* Two lines are always reserved, so the rows below never move */
+.skills__tagline {
+    min-height: 2.8em;
+    margin-top: 0.125rem;
+    font-size: var(--small-font-size);
+    line-height: 1.4;
 }
 
-.skills__list {
+.skills__column:nth-child(4) .skills__head {
+    color: #dbe3c0;
+}
+
+.skills__column:nth-child(4) .skills__title {
+    color: #fff;
+}
+
+/* Tools */
+.skills__body {
     position: relative;
-    display: grid;
-    row-gap: 1rem;
+    padding: 0.75rem 0.625rem 1rem;
 }
 
-.skills__row {
+.skills__glide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 0.75rem;
+    background-color: #e6f2bd;
+    transition: transform .3s cubic-bezier(.2, .8, .2, 1), width .3s, height .3s;
+    animation: skills-appear .2s;
+}
+
+.skills__tool {
     display: flex;
     align-items: center;
     column-gap: 0.65rem;
-    margin-bottom: 0.6rem;
+    min-height: 2.5rem;
+    padding: 0 0.75rem;
+}
+
+/* Above the lime tile. The row itself stays unpositioned so offsetTop is measured from the card's body. */
+.skills__list {
+    isolation: isolate;
+}
+
+.skills__logo, .skills__name, .skills__meter {
+    z-index: 1;
 }
 
 .skills__logo {
     flex-shrink: 0;
     font-size: 1.25rem;
     color: var(--text-color);
+    transition: transform .3s cubic-bezier(.3, 1.6, .5, 1);
+}
+
+.skills__tool-active .skills__logo {
+    transform: scale(1.25) rotate(-6deg);
 }
 
 .skills__name {
     flex: 1;
     color: var(--title-color);
-    font-size: var(--small-font-size);
-    font-weight: var(--font-medium);
+    font-size: 0.9375rem;
+    font-weight: var(--font-semibold);
+    line-height: 1.25;
 }
 
-.skills__dots {
+.skills__meter {
     display: inline-flex;
     column-gap: 3px;
 }
 
-.skills__dots i {
-    width: 8px;
-    height: 8px;
-    border: 1px solid var(--text-color);
-    border-radius: 50%;
+.skills__meter i {
+    width: 15px;
+    height: 7px;
+    border-radius: 3px;
+    background: linear-gradient(#7d9a2b, #7d9a2b) no-repeat 0 / 0 100% #e2e5d8;
 }
 
-.skills__dots .skills__dot-on {
-    background-color: var(--text-color);
+.skills__meter .skills__step-on {
+    background-size: 100% 100%;
 }
 
-.skills__track {
-    height: 4px;
+/* For screen readers, which cannot hover */
+.skills__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
     overflow: hidden;
-    background-color: rgba(0, 0, 0, 0.06);
-    border-radius: 4px;
-}
-
-.skills__bar {
-    height: 100%;
-    background-color: var(--title-color);
-    border-radius: 4px;
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.8s ease-out;
-}
-
-.skills__panel-visible .skills__bar {
-    transform: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .skills__bar {
-        transition: none;
-    }
-}
-
-.skills__bar-core {
-    background-color: var(--title-color-dark);
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
 .skills__legend {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
-    column-gap: 1.5rem;
+    gap: 0.5rem 1.5rem;
     margin-top: var(--mb-1-5);
-    font-size: var(--smaller-font-size);
+    font-size: var(--small-font-size);
 }
 
 .skills__legend > span {
     display: inline-flex;
     align-items: center;
-    column-gap: 0.4rem;
+    column-gap: 0.5rem;
 }
 
-/* The fifth group is short, so it runs along the bottom as a strip */
-@media screen and (min-width: 577px) {
-    .skills__column:nth-child(5) {
-        grid-column: 1 / -1;
-        display: flex;
-        align-items: center;
-        column-gap: 3.5rem;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .skills__column:hover .skills__head::before {
+        --spread: 170px;
+        opacity: .3;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* Fills once on scroll, and again for the tool under the pointer */
+    .skills__panel:not(.skills__panel-visible) .skills__step-on {
+        background-size: 0 100%;
     }
 
-    .skills__column:nth-child(5) .skills__head {
-        margin-bottom: 0;
+    .skills__panel-visible .skills__step-on {
+        transition: background-size .4s calc(var(--row, 0) * 40ms + 200ms) ease-out;
     }
 
-    .skills__column:nth-child(5) .skills__list {
-        flex: 1;
-        grid-template-columns: repeat(2, 1fr);
-        column-gap: 3.5rem;
+    .skills__tool-active .skills__step-on {
+        animation: skills-fill .25s ease-out backwards;
     }
+
+    .skills__tool-active .skills__step-on:nth-child(2) { animation-delay: .12s; }
+    .skills__tool-active .skills__step-on:nth-child(3) { animation-delay: .24s; }
+
+    .skills__tagline {
+        animation: skills-flip .3s cubic-bezier(.2, .8, .2, 1);
+    }
+}
+
+@keyframes skills-fill {
+    from { background-size: 0 100%; }
+}
+
+@keyframes skills-flip {
+    from { opacity: 0; transform: translateY(8px); }
+}
+
+@keyframes skills-appear {
+    from { opacity: 0; }
 }
 
 /* BREAK POINTS */
 @media screen and (max-width: 992px) {
     .skills__panel {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media screen and (max-width: 768px) {
+    /* The page body already has side margins here; take some back for a 20px gutter */
+    .skills__container {
+        margin-left: calc(1.25rem - var(--header-height));
+        margin-right: calc(1.25rem - var(--header-height));
+    }
+
+    .skills__heading {
+        margin-bottom: var(--mb-1-5);
     }
 }
 
 @media screen and (max-width: 576px) {
     .skills__panel {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
-    .skills__column {
-        padding: 1.75rem 1.5rem;
+    .skills__list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .skills__tagline {
+        min-height: 1.4em;
+    }
+
+    /* The meter sits under the name */
+    .skills__tool {
+        flex-wrap: wrap;
+        align-content: center;
+        row-gap: 0.375rem;
+        min-height: 3.5rem;
+    }
+
+    .skills__tool .skills__meter {
+        width: 100%;
+    }
+
+    .skills__tool .skills__meter i {
+        flex: 1;
+        height: 5px;
+    }
+}
+
+@media screen and (max-width: 350px) {
+    .skills__tagline {
+        min-height: 2.8em;
+    }
+
+    .skills__tool {
+        column-gap: 0.4rem;
+        padding: 0 0.5rem;
+    }
+
+    .skills__name {
+        font-size: 0.8125rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skills__glide, .skills__logo {
+        transition: none;
+        animation: none;
     }
 }

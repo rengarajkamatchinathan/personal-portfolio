@@ -1,10 +1,9 @@
 export const capabilities = {
     heading: "How I work across the stack",
-    intro: "Less a list of logos, more what I can own end to end — from the interface down to what keeps it running.",
     domains: [
         {
             title: "Product",
-            tagline: "across web, desktop & mobile",
+            tagline: "Web, desktop and mobile",
             iconKey: "product",
             tools: ["Next.js", "React", "Electron", "React Native", "Expo", "TypeScript", "shadcn"],
             core: ["Next.js", "React", "TypeScript"],
@@ -12,35 +11,43 @@ export const capabilities = {
         },
         {
             title: "Backend",
-            tagline: "designing systems that last",
+            tagline: "Designing systems that last",
             iconKey: "apis",
             tools: ["FastAPI", "Spring Boot", "Django", "Node.js", "Prisma", "Python", "JavaScript", "PostgreSQL", "Redis", "RabbitMQ"],
             core: ["FastAPI", "Django", "Python", "PostgreSQL"],
             familiar: ["RabbitMQ", "Redis"],
         },
         {
-            title: "Infrastructure",
-            tagline: "shipping it and keeping it healthy",
+            title: "Cloud and tools",
+            tagline: "Shipping it and keeping it healthy",
             iconKey: "infra",
-            tools: ["Azure", "AWS", "Terraform", "Docker", "CI/CD"],
-            core: ["AWS", "Docker"],
+            tools: ["Azure", "AWS", "Terraform", "Docker", "CI/CD", "VS Code", "Linux"],
+            core: ["AWS", "Docker", "VS Code"],
             familiar: ["Terraform"],
         },
         {
             title: "AI",
-            tagline: "building agentic LLM apps",
+            tagline: "Building agentic LLM apps",
             iconKey: "ai",
             tools: ["AI SDK", "LangChain", "MCP", "RAG", "Prompt caching", "Memory", "Tool calling", "Agents", "Embeddings", "Vector DBs"],
             core: ["RAG", "Agents", "Tool calling"],
             familiar: ["Prompt caching", "Embeddings"],
         },
-        {
-            title: "Tools",
-            tagline: "the day-to-day workbench",
-            iconKey: "tools",
-            tools: ["VS Code", "Linux"],
-            core: ["VS Code"],
-        },
     ],
+    // Where each tool was used, shown on hover. Projects tagged with the tool's name in data/projects.js are
+    // found by themselves; add "tag" when the tag is spelled differently and "ids" for projects without one.
+    usedIn: {
+        Agents: { tag: "Agentic AI" },
+        "Spring Boot": { tag: "Spring" },
+        "Vector DBs": { tag: "Pinecone" },
+        Embeddings: { ids: ["sarah-ai-v2"] },
+        Memory: { ids: ["infragenie", "sarah-ai-v2"] },
+        "Prompt caching": { ids: ["infragenie"] },
+        "Tool calling": { ids: ["infragenie", "reno"] },
+        AWS: { ids: ["infragenie"] },
+        Azure: { ids: ["infragenie"] },
+        "VS Code": { ids: ["infragenie"] },
+        Django: { ids: ["eyepoint"] },
+    },
     practices: ["System design", "Testing", "CI/CD", "Observability", "Code review", "Mentoring"],
 };

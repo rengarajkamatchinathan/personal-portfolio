@@ -2,9 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import RevealHeading from "../shared/RevealHeading";
 import "./skills.css";
 import { capabilities } from "../../data/capabilities";
+import { projects } from "../../data/projects";
 import { toolIcons } from "./toolIcons";
 
 const LEVELS = { 3: "Core", 2: "Working", 1: "Familiar" };
+const MAX_NAMED = 2; // projects named in a card's header before "+3 more"
 
 const levelOf = (domain, tool) => {
     if (domain.core?.includes(tool)) return 3;
@@ -12,44 +14,100 @@ const levelOf = (domain, tool) => {
     return 2;
 };
 
-const Dots = ({ level }) => (
-    <span className="skills__dots" role="img" aria-label={LEVELS[level]} title={LEVELS[level]}>
-        {[1, 2, 3].map((dot) => <i key={dot} className={dot <= level ? "skills__dot-on" : ""} />)}
+// Projects built with a tool: those tagged with it, plus the ones listed in capabilities.usedIn
+const projectsWith = (tool) => {
+    const { tag = tool, ids = [] } = capabilities.usedIn[tool] || {};
+    return projects
+        .filter(({ id, tags }) => tags.includes(tag) || ids.includes(id))
+        .map(({ title }) => title.replace(/ \(.*\)$/, "")); // "InfraGenie (Infra0)" → "InfraGenie"
+};
+
+const columns = capabilities.domains.map((domain) => ({
+    ...domain,
+    tools: domain.tools
+        .map((name) => ({ name, level: levelOf(domain, name), usedIn: projectsWith(name) }))
+        .sort((a, b) => b.level - a.level),
+}));
+
+const Meter = ({ level }) => (
+    <span className="skills__meter" role="img" aria-label={LEVELS[level]}>
+        {[1, 2, 3].map((step) => <i key={step} className={step <= level ? "skills__step-on" : ""} />)}
     </span>
 );
 
-const Tool = ({ name, level, index }) => {
-    const [Icon, color] = toolIcons[name] || [];
+const Usage = ({ level, usedIn }) => {
+    const more = usedIn.length - MAX_NAMED;
     return (
-        <li className="skills__tool">
-            <div className="skills__row">
-                {Icon && <Icon className="skills__logo" style={{ color }} aria-hidden="true" />}
-                <span className="skills__name">{name}</span>
-                <Dots level={level} />
-            </div>
-            <div className="skills__track">
-                <div
-                    className={level === 3 ? "skills__bar skills__bar-core" : "skills__bar"}
-                    style={{ width: `${(level / 3) * 100}%`, transitionDelay: `${index * 50}ms` }}
-                />
-            </div>
-        </li>
+        <>
+            <strong>{LEVELS[level]}</strong>
+            {usedIn.length > 0 && <> · Used in {usedIn.slice(0, MAX_NAMED).join(", ")}{more > 0 && ` +${more} more`}</>}
+        </>
     );
 };
 
-// The spotlight follows the pointer through CSS variables, so moving the mouse never re-renders.
-const moveSpotlight = (e) => {
+// The dots around the pointer follow it through CSS variables, so moving the mouse never re-renders
+const moveDots = (e) => {
     const box = e.currentTarget.getBoundingClientRect();
     e.currentTarget.style.setProperty("--x", `${e.clientX - box.left}px`);
     e.currentTarget.style.setProperty("--y", `${e.clientY - box.top}px`);
 };
 
+// Hovering (or tapping) a tool glides a lime tile behind it and shows in the header where it was used.
+// Based on Aceternity UI's Card Hover Effect, Canvas Reveal Effect and Container Text Flip.
+const Column = ({ title, tagline, tools }) => {
+    const [active, setActive] = useState(null); // { tool, place }, where place is the row's box
+    const open = (tool, { offsetTop, offsetLeft, offsetWidth, offsetHeight }) => setActive({
+        tool,
+        place: { transform: `translate(${offsetLeft}px, ${offsetTop}px)`, width: offsetWidth, height: offsetHeight },
+    });
+    const close = () => setActive(null);
+
+    // The rows move when the page changes size
+    useEffect(() => {
+        window.addEventListener("resize", close);
+        return () => window.removeEventListener("resize", close);
+    }, []);
+
+    return (
+        <div className="skills__column" onPointerMove={moveDots} onPointerLeave={(e) => e.pointerType === "mouse" && close()}>
+            <div className="skills__head">
+                <h3 className="skills__title">{title}</h3>
+                <p className="skills__tagline" key={active?.tool.name || "tagline"}>
+                    {active ? <Usage {...active.tool} /> : tagline}
+                </p>
+            </div>
+            <div className="skills__body">
+                {active && <span className="skills__glide" style={active.place} aria-hidden="true" />}
+                <ul className="skills__list">
+                    {tools.map((tool, index) => {
+                        const [Icon, color] = toolIcons[tool.name] || [];
+                        const isActive = active?.tool === tool;
+                        return (
+                            <li
+                                key={tool.name}
+                                className={isActive ? "skills__tool skills__tool-active" : "skills__tool"}
+                                style={{ "--row": index }}
+                                onPointerEnter={(e) => e.pointerType === "mouse" && open(tool, e.currentTarget)}
+                                onClick={(e) => open(tool, e.currentTarget)}
+                            >
+                                {Icon && <Icon className="skills__logo" style={{ color }} aria-hidden="true" />}
+                                <span className="skills__name">{tool.name}</span>
+                                <Meter level={tool.level} />
+                                {tool.usedIn.length > 0 && <span className="skills__sr">Used in {tool.usedIn.join(", ")}</span>}
+                            </li>
+                        );
+                    })}
+                </ul>
+            </div>
+        </div>
+    );
+};
+
 const Skills = () => {
-  const { domains, heading, intro } = capabilities;
   const panelRef = useRef(null);
   const [inView, setInView] = useState(false);
 
-  // Fill the bars the first time the panel scrolls into view
+  // Fill the meters the first time the cards scroll into view
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => {
         if (!entry.isIntersecting) return;
@@ -60,34 +118,16 @@ const Skills = () => {
     return () => observer.disconnect();
   }, []);
 
-  const pad = (n) => String(n).padStart(2, "0");
-
   return (
     <section className="skills section" id="skills">
         <p className="section__label">Skills</p>
-        <RevealHeading className="section__title" text={heading} />
-        <span className="section__subtitle">{intro}</span>
+        <RevealHeading className="skills__heading" text={capabilities.heading} />
         <div className="skills__container container">
             <div ref={panelRef} className={inView ? "skills__panel skills__panel-visible" : "skills__panel"}>
-                {domains.map((domain, i) => {
-                    const tools = domain.tools
-                        .map((name) => ({ name, level: levelOf(domain, name) }))
-                        .sort((a, b) => b.level - a.level);
-                    return (
-                        <div className="skills__column" key={domain.title} onMouseMove={moveSpotlight}>
-                            <div className="skills__head">
-                                <h3 className="skills__title">{domain.title}</h3>
-                                <span className="skills__count">{pad(i + 1)} / {pad(domains.length)}</span>
-                            </div>
-                            <ul className="skills__list">
-                                {tools.map((tool, index) => <Tool key={tool.name} index={index} {...tool} />)}
-                            </ul>
-                        </div>
-                    );
-                })}
+                {columns.map((column) => <Column key={column.title} {...column} />)}
             </div>
             <div className="skills__legend">
-                {[3, 2, 1].map((level) => <span key={level}><Dots level={level} /> {LEVELS[level]}</span>)}
+                {[3, 2, 1].map((level) => <span key={level}><Meter level={level} /> {LEVELS[level]}</span>)}
             </div>
         </div>
     </section>
