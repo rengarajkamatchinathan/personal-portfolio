@@ -66,8 +66,6 @@ On the same payload:
 
 ## Example
 
-JSON:
-
 \`\`\`json
 {
   "users": [
@@ -77,9 +75,7 @@ JSON:
 }
 \`\`\`
 
-TOON:
-
-\`\`\`
+\`\`\`toon
 users{id,name,role}:
 1,Ada,admin
 2,Lin,editor

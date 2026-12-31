@@ -10,12 +10,14 @@
     align-items: center;
 }
 
-/* Soft green glow behind the headline */
+/* Faint dot grid behind the headline, fading out towards its edges */
 .home__content::before {
     content: '';
     position: absolute;
-    inset: 0 30% 0 0;
-    background: radial-gradient(closest-side, hsl(75 46% 51% / 16%), transparent);
+    inset: 1rem 22% -2rem -4rem;
+    background: radial-gradient(hsl(75 30% 35% / 45%) 1px, transparent 1.4px) 0 0 / 20px 20px;
+    -webkit-mask-image: radial-gradient(closest-side, #000, transparent);
+    mask-image: radial-gradient(closest-side, #000, transparent);
     pointer-events: none;
 }
 
@@ -36,7 +38,63 @@
 
 /* Darker than the site accent so it stays readable as text */
 .home__title-accent {
+    position: relative;
+    display: inline-block;
     color: hsl(75, 55%, 34%);
+}
+
+/* A selection box drawn around the accent once, after the headline has risen into place.
+   Based on Aceternity UI's Pointer Highlight. */
+.home__select {
+    position: absolute;
+    inset: 0.02em -0.1em -0.04em;
+}
+
+.home__select::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 2px solid hsl(75, 55%, 42%);
+    border-radius: 3px;
+    animation: home-select .8s 1.1s cubic-bezier(.4, 0, .2, 1) backwards;
+}
+
+.home__cursor {
+    position: absolute;
+    top: calc(100% - 3px);
+    left: calc(100% - 3px);
+    width: 0.42em;
+    height: 0.42em;
+    fill: var(--title-color);
+    stroke: var(--body-color);
+    stroke-width: 1.5;
+    animation: home-cursor .8s 1.1s cubic-bezier(.4, 0, .2, 1) backwards;
+}
+
+@keyframes home-select {
+    from {
+        clip-path: inset(0 100% 100% 0);
+    }
+    to {
+        clip-path: inset(0);
+    }
+}
+
+@keyframes home-cursor {
+    from {
+        top: 0;
+        left: 0;
+        opacity: 0;
+    }
+    20% {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home__select::before, .home__cursor {
+        animation: none;
+    }
 }
 
 .home__description {

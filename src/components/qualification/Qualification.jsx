@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import RevealHeading from "../shared/RevealHeading";
 import "./qualification.css";
+import RichText from "../shared/RichText";
 import { experience } from "../../data/experience";
 import { education } from "../../data/education";
 
@@ -77,7 +78,7 @@ const Qualification = () => {
                                 <h3>{title}</h3>
                                 <p className="qualification__place">{subtitle}</p>
                                 <ul className="qualification__points">
-                                    {highlights.map((point) => <li key={point}>{point}</li>)}
+                                    {highlights.map((point) => <li key={point}><RichText text={point} /></li>)}
                                 </ul>
                                 {mainTags && (
                                     <ul className="qualification__tags">

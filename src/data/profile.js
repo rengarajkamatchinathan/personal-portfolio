@@ -11,6 +11,17 @@ export const profile = {
         accent: "that()", // shown in green
         headlineEnd: "actually ship.",
         intro: "I'm a **Software Development Engineer** at Synergech, building the agentic AI behind **InfraGenie**, which turns a prompt into production-ready Terraform, and **ATG**, which tests apps end to end with AI agents.",
+        // Small cards for the **bold** product names in the intro
+        notes: {
+            InfraGenie: {
+                image: "/projects/web/infragenie-1.jpg",
+                text: "Live as Infra0. Describe what you need in plain English and get code for AWS, Azure or Google Cloud.",
+                href: "#/projects/infragenie",
+            },
+            ATG: {
+                text: "Automation Testing Genie. Agents turn a prompt into test cases, write the Playwright scripts, run them and study the failures.",
+            },
+        },
     },
     location: "India",
     tagline: "Software Engineer & Full-Stack Developer",

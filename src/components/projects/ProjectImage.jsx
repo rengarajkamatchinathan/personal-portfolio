@@ -13,8 +13,8 @@ const ProjectImage = ({ src, folder, sizes, ...props }) => {
     const small = smallCopy(src, folder);
     return (
         <img
-            {...props}
             alt=""
+            {...props}
             decoding="async"
             sizes={sizes}
             srcSet={sizes ? `${small} 960w, ${original} 1366w` : small}

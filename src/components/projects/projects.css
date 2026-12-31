@@ -151,6 +151,70 @@
     padding: 1rem 1.75rem;
 }
 
+/* Three covers stand behind the folder front and fan out on hover or focus */
+.project__folder {
+    position: relative;
+    width: min(250px, 100%);
+    height: 108px;
+    margin-top: 5.5rem;
+    padding: 0;
+    background: none;
+}
+
+.project__folder img {
+    position: absolute;
+    top: -30px;
+    left: calc(50% - 65px);
+    width: 130px;
+    height: 82px;
+    border-radius: 0.5rem;
+    object-fit: cover;
+    object-position: top;
+    box-shadow: 0 5px 14px -5px rgb(0 0 0 / 55%);
+    transition: transform .4s cubic-bezier(.3, 1.5, .5, 1);
+}
+
+.project__folder img:nth-of-type(1) {
+    transform: translate(-32px, 6px) rotate(-6deg);
+}
+
+.project__folder img:nth-of-type(3) {
+    transform: translate(32px, 6px) rotate(6deg);
+}
+
+.project__folder:is(:hover, :focus-visible) img:nth-of-type(1) {
+    transform: translate(-60px, -26px) rotate(-13deg);
+}
+
+.project__folder:is(:hover, :focus-visible) img:nth-of-type(2) {
+    transform: translateY(-38px);
+}
+
+.project__folder:is(:hover, :focus-visible) img:nth-of-type(3) {
+    transform: translate(60px, -26px) rotate(13deg);
+}
+
+.project__folder span {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    border-radius: 0.4rem 1rem 1rem 1rem;
+    background: linear-gradient(hsl(75, 58%, 64%), hsl(75, 52%, 55%));
+    color: hsl(75, 65%, 12%);
+    font-weight: var(--font-bold);
+}
+
+/* A card's cover grows into the gallery of its page. App.js names the cover that was clicked. */
+.project-page__gallery .project__stage {
+    view-transition-name: project-cover;
+}
+
+::view-transition-group(project-cover) {
+    animation-duration: .45s;
+    animation-timing-function: cubic-bezier(.3, 0, .1, 1);
+}
+
 .project__toggle:focus-visible, .project__round:focus-visible, .project__links a:focus-visible {
     outline: 3px solid var(--title-color-dark);
     outline-offset: 3px;
@@ -168,6 +232,49 @@
 .project__terminal em {
     color: hsl(75, 60%, 62%);
     font-style: normal;
+}
+
+/* Lines keep their space while hidden, so nothing moves as they appear */
+.project__line {
+    display: flex;
+    column-gap: 1ch;
+    visibility: hidden;
+}
+
+.project__terminal--play .project__line {
+    visibility: visible;
+    animation: project-line .01s backwards;
+}
+
+/* The command and the request are typed; the agent's own lines appear at once */
+.project__terminal--play .project__line:nth-child(-n + 2) span {
+    animation: project-type .7s steps(7) backwards;
+}
+
+.project__terminal--play .project__line:nth-child(2) span {
+    animation-duration: 1.5s;
+    animation-timing-function: steps(55);
+}
+
+@keyframes project-line {
+    from {
+        visibility: hidden;
+    }
+}
+
+@keyframes project-type {
+    from {
+        clip-path: inset(0 100% 0 0);
+    }
+    to {
+        clip-path: inset(0);
+    }
+}
+
+/* The session fills the left side */
+.project__terminal + .project__label {
+    left: auto;
+    right: 0.75rem;
 }
 
 /* POP-UP */
@@ -329,6 +436,11 @@
         height: 170px;
     }
 
+    /* Room for the whole terminal session */
+    .project__featured .project__card:first-child .project__cover {
+        height: 245px;
+    }
+
     .project__more {
         gap: 0.6rem;
     }
@@ -348,11 +460,19 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .project__card, .project__cover img {
+    .project__card, .project__cover img, .project__folder img {
         transition: none;
     }
 
     .project__modal[open] {
+        animation: none;
+    }
+
+    .project__line {
+        visibility: visible;
+    }
+
+    .project__terminal--play .project__line, .project__terminal--play .project__line:nth-child(-n + 2) span {
         animation: none;
     }
 }

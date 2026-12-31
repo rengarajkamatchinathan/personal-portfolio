@@ -12,6 +12,8 @@ export const projects = [
         year: "2026",
         live: "https://landingpage-seven-mu-37.vercel.app",
         image: "/projects/web/reno-1.jpg",
+        terminalCover: true, // the card plays a terminal session; the screenshot is on the project page
+        lens: true, // a magnifier over the screenshot, for dense pages
         screenshots: ["/projects/web/reno-1.jpg"],
     },
     {
@@ -26,6 +28,7 @@ export const projects = [
         category: "work",
         live: "https://infra0.ai",
         image: "/projects/web/infragenie-1.jpg",
+        lens: true, // a magnifier over the screenshot, for dense pages
         screenshots: ["/projects/web/infragenie-1.jpg"],
     },
     {
@@ -85,6 +88,7 @@ export const projects = [
         github: "https://github.com/rengarajkamatchinathan/sheets",
         live: "https://sheets-sigma.vercel.app/",
         image: "/projects/web/dnotes-1.jpg",
+        lens: true, // a magnifier over the screenshot, for dense pages
         screenshots: ["/projects/web/dnotes-1.jpg"],
     },
     {
