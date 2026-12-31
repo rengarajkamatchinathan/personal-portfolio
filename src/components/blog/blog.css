@@ -1,6 +1,7 @@
 /* LIST */
 .blog__container {
-    width: min(780px, 100% - 3rem);
+    width: min(1100px, 100% - 3rem);
+    max-width: none;
     margin-inline: auto;
 }
 
@@ -12,42 +13,342 @@
     margin-bottom: var(--mb-3);
 }
 
+/* Holds the drawings, so the picture stays put while the titles beside it move */
 .blog__list {
-    border-top: 1px solid rgba(0, 0, 0, 0.1);
+    position: relative;
 }
 
-.blog__row {
-    display: grid;
-    grid-template-columns: 6rem minmax(0, 1fr) auto;
-    column-gap: 1.5rem;
-    align-items: baseline;
-    padding: 1.5rem 0;
+.blog__link {
+    display: block;
     color: var(--text-color);
-    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-}
-
-.blog__title {
-    font-size: var(--h3-font-size);
-    line-height: 1.3;
-    margin-bottom: var(--mb-0-25);
-}
-
-.blog__row:hover .blog__title {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-}
-
-.blog__excerpt {
-    line-height: 1.6;
+    border-radius: 0.75rem;
 }
 
 .blog__meta, .post__meta {
     font-size: var(--small-font-size);
 }
 
-.blog__row:focus-visible, .post__back:focus-visible {
+.blog__meta b {
+    color: hsl(75, 55%, 30%);
+}
+
+.blog__title {
+    font-size: 1.375rem;
+    line-height: 1.3;
+    text-wrap: balance;
+    margin: var(--mb-0-25) 0;
+}
+
+.blog__excerpt {
+    line-height: 1.6;
+}
+
+.blog__link:focus-visible, .post__back:focus-visible {
     outline: 2px solid hsl(75, 55%, 30%);
     outline-offset: 4px;
+}
+
+.blog__cover {
+    display: grid;
+    place-items: center;
+    background-color: #d9ec9e;
+    border-radius: 1.25rem;
+}
+
+.blog__post:nth-child(3n + 2) .blog__cover {
+    background-color: #e6f0c4;
+}
+
+.blog__post:nth-child(3n) .blog__cover {
+    background-color: #c9dc8b;
+}
+
+/* Small covers in the "Show all" folder; paler, to stand out from its front */
+.folder .blog__cover {
+    padding: 0.25rem;
+    background-color: #f4f9e3;
+}
+
+/* With a mouse and enough room: titles on the left, one drawing on the right */
+@media screen and (min-width: 769px) and (hover: hover) {
+    .blog__list {
+        display: grid;
+        align-content: center;
+        min-height: 27rem;
+        padding-right: calc(52% + 2.75rem);
+    }
+
+    .blog__post + .blog__post {
+        border-top: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .blog__link {
+        padding: 1.25rem 0;
+    }
+
+    .blog__title {
+        color: var(--text-color);
+        transition: color 0.3s;
+    }
+
+    .blog__post--active .blog__title {
+        color: var(--title-color);
+    }
+
+    .blog__more {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 0.35s ease;
+    }
+
+    .blog__post--active .blog__more {
+        grid-template-rows: 1fr;
+    }
+
+    .blog__excerpt {
+        overflow: hidden;
+    }
+
+    /* Room for the longest excerpt, so the section keeps its height as posts open */
+    .blog__post--active .blog__excerpt {
+        min-height: 4.8em;
+    }
+
+    .blog__list .blog__cover {
+        position: absolute;
+        inset: 0 0 0 auto;
+        width: 52%;
+        padding: 1.25rem;
+        opacity: 0;
+        transform: scale(0.97);
+        pointer-events: none;
+        transition: opacity 0.4s, transform 0.4s;
+    }
+
+    .blog__list .blog__post--active .blog__cover {
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+    }
+}
+
+@media screen and (min-width: 769px) and (max-width: 1100px) and (hover: hover) {
+    .blog__post--active .blog__excerpt {
+        min-height: 6.4em;
+    }
+}
+
+/* Touch screens and small windows: every post in full, under its own drawing */
+@media screen and (max-width: 768px), (hover: none) {
+    .blog__list {
+        display: grid;
+        gap: 2.5rem;
+        max-width: 34rem;
+        margin-inline: auto;
+    }
+
+    .blog__list .blog__cover {
+        padding: 0.5rem 1.25rem;
+        margin-bottom: var(--mb-1);
+    }
+
+    .blog__title {
+        font-size: 1.25rem;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    /* The page body already has side margins here; take some back for a 20px gutter */
+    .blog__container {
+        width: auto;
+        margin-inline: calc(1.25rem - var(--header-height));
+    }
+
+    .blog__heading {
+        margin-bottom: var(--mb-2);
+    }
+}
+
+/* COVER DRAWINGS */
+.cover {
+    display: block;
+    width: 100%;
+    max-width: 34rem;
+}
+
+.cover text {
+    fill: #2b3018;
+    font-size: 14px;
+    font-weight: var(--font-bold);
+    text-anchor: middle;
+}
+
+.cover .cover__count {
+    font-size: 27px;
+    font-weight: 800;
+}
+
+.cover .cover__follow {
+    fill: #fff;
+}
+
+.cover .cover__step {
+    text-anchor: start;
+}
+
+.cover .cover__error {
+    fill: #c8452c;
+    font-size: 38px;
+    font-weight: 800;
+}
+
+.cover .cover__percent {
+    fill: #fff;
+    font-size: 27px;
+    font-weight: 800;
+}
+
+.cover .cover__code {
+    font: 12px/1 ui-monospace, Consolas, monospace;
+    text-anchor: start;
+}
+
+.cover .cover__code--light {
+    fill: #e6f3b8;
+}
+
+.cover__data {
+    fill: #4d6112;
+    font-weight: 700;
+}
+
+.cover__noise {
+    fill: #7b8070;
+    transition: opacity 0.5s 0.15s;
+}
+
+.cover .cover__quote {
+    fill: #fff;
+    font-size: 17px;
+    text-anchor: start;
+}
+
+.cover .cover__cert {
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.cover .cover__cert--left {
+    text-anchor: start;
+}
+
+.cover .cover__cert--light {
+    fill: #fff;
+}
+
+.cover__heart {
+    fill: #c8452c;
+}
+
+.cover__paper {
+    fill: #fff;
+}
+
+.cover__beam {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 26 200;
+    stroke-dashoffset: 26;
+    opacity: 0;
+}
+
+.blog__link:hover .cover__noise, .blog__link:focus-visible .cover__noise {
+    opacity: 0.12;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .blog__link:hover .cover__beam, .blog__link:focus-visible .cover__beam {
+        opacity: 1;
+        animation: cover-beam 1.5s linear infinite;
+    }
+
+    .blog__link:hover .cover__heart, .blog__link:focus-visible .cover__heart {
+        animation: cover-heart 2s ease-out infinite backwards;
+    }
+
+    .blog__link:hover .cover__day, .blog__link:focus-visible .cover__day {
+        animation: cover-day 3.6s infinite backwards;
+    }
+
+    .blog__link:hover .cover__alarm, .blog__link:focus-visible .cover__alarm {
+        animation: cover-alarm 0.9s ease-in-out infinite alternate;
+    }
+
+    .blog__link:hover .cover__seal, .blog__link:focus-visible .cover__seal {
+        animation: cover-seal 3.6s infinite;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .blog__more, .blog__title, .blog__list .blog__cover, .cover__noise {
+        transition: none;
+    }
+}
+
+@keyframes cover-heart {
+    0% {
+        opacity: 0;
+        transform: translateY(26px) scale(0.5);
+    }
+
+    35% {
+        opacity: 1;
+        transform: scale(1.1);
+    }
+
+    70% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(-26px);
+    }
+}
+
+@keyframes cover-day {
+    0% {
+        opacity: 0.2;
+    }
+
+    8%, 100% {
+        opacity: 1;
+    }
+}
+
+/* Stamped once the last day has filled in */
+@keyframes cover-seal {
+    0%, 46%, 62%, 100% {
+        transform: none;
+    }
+
+    53% {
+        transform: scale(1.18) rotate(-8deg);
+    }
+}
+
+@keyframes cover-alarm {
+    to {
+        opacity: 0.25;
+    }
+}
+
+@keyframes cover-beam {
+    to {
+        stroke-dashoffset: -190;
+    }
 }
 
 /* POST PAGE */
@@ -123,10 +424,109 @@
     color: var(--title-color);
 }
 
+.post__body a {
+    color: hsl(75, 55%, 28%);
+    font-weight: var(--font-semibold);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    overflow-wrap: anywhere;
+}
+
+.post__body a:hover {
+    color: var(--title-color);
+}
+
 .post__body blockquote {
     color: var(--title-color);
     padding-left: 1.25rem;
     border-left: 2px solid rgba(0, 0, 0, 0.2);
+}
+
+/* INSTAGRAM PAGE */
+.insta {
+    overflow: hidden;
+    background-color: #e6f0c4;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 1.25rem;
+    color: #3d4720;
+}
+
+.post__body > .insta, .post__body > .insta + * {
+    margin-top: var(--mb-1-5);
+}
+
+.insta__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.6rem 1rem;
+    font-size: var(--small-font-size);
+    line-height: 1.4;
+}
+
+.insta__bar i {
+    flex: none;
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 50%;
+    background-color: #9dbc48;
+}
+
+.insta__bar span {
+    margin-left: 0.5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.insta img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.insta figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding: 1rem 1.25rem;
+    line-height: 1.4;
+}
+
+.insta figcaption b {
+    color: #2b3018;
+    font-size: var(--h2-font-size);
+}
+
+.post__body .insta__link {
+    display: inline-flex;
+    align-items: center;
+    column-gap: 0.6rem;
+    min-height: 48px;
+    padding: 0.5rem 1.25rem;
+    border-radius: 0.875rem;
+    background-color: #2b3018;
+    color: #fff;
+    text-decoration: none;
+}
+
+.post__body .insta__link:hover {
+    background-color: #4d6112;
+    color: #fff;
+}
+
+.insta__link:focus-visible {
+    outline: 2px solid hsl(75, 55%, 30%);
+    outline-offset: 3px;
+}
+
+@media screen and (max-width: 576px) {
+    .post__body .insta__link {
+        width: 100%;
+        justify-content: center;
+    }
 }
 
 /* CODE */
@@ -196,15 +596,9 @@
     font: inherit;
 }
 
-@media screen and (max-width: 576px) {
-    .blog__row {
-        grid-template-columns: auto 1fr;
-        column-gap: 0.75rem;
-        row-gap: 0.25rem;
-    }
-
-    .blog__row > div {
-        grid-column: 1 / -1;
-        grid-row: 2;
+@media screen and (max-width: 768px) {
+    .post__container {
+        width: auto;
+        margin-inline: calc(1.25rem - var(--header-height));
     }
 }

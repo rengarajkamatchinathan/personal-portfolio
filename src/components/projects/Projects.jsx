@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { projects, FEATURED_COUNT } from "../../data/projects";
 import ProjectImage from "./ProjectImage";
 import ProjectCard from "./ProjectItems";
+import FolderToggle from "../shared/FolderToggle";
 
 // Keeps the full list open after visiting a project page and coming back
 let listWasOpen = false;
@@ -27,18 +28,11 @@ const Projects = () => {
                     ))}
                 </div>
             )}
-            {/* A folder with a few hidden projects peeking out. Based on Aceternity UI's Images Badge. */}
-            <button
-                type="button"
-                className={showAll ? "button project__toggle" : "project__toggle project__folder"}
-                aria-expanded={showAll}
-                onClick={toggle}
-            >
-                {!showAll && projects.slice(FEATURED_COUNT, FEATURED_COUNT + 3).map(({ id, image }) => (
+            <FolderToggle open={showAll} onToggle={toggle} label={`Show all ${projects.length} projects`}>
+                {projects.slice(FEATURED_COUNT, FEATURED_COUNT + 3).map(({ id, image }) => (
                     <ProjectImage src={image} folder="card" loading="lazy" key={id} />
                 ))}
-                <span>{showAll ? "Show fewer" : `Show all ${projects.length} projects`}</span>
-            </button>
+            </FolderToggle>
         </div>
     );
 }

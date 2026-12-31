@@ -2,14 +2,25 @@ import React, { useEffect } from "react";
 import "./blog.css";
 import { HiOutlineArrowSmLeft } from "react-icons/hi";
 import CodeBlock from "./CodeBlock";
+import InstagramPage from "./InstagramPage";
 
+const LINK = /^\[(.+)\]\((.+)\)$/;
+
+// **bold** and [links](https://…)
 const inline = (text) =>
-    text.split(/\*\*(.+?)\*\*/).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
+    text.split(/(\*\*.+?\*\*|\[[^\]]+\]\([^)]+\))/).map((part, i) => {
+        if (i % 2 === 0) return part;
+        const link = part.match(LINK);
+        return link
+            ? <a href={link[2]} target="_blank" rel="noopener noreferrer" key={i}>{link[1]}</a>
+            : <strong key={i}>{part.slice(2, -2)}</strong>;
+    });
 
 const listItems = (block, marker) =>
     block.split("\n").map((line, i) => <li key={i}>{inline(line.replace(marker, ""))}</li>);
 
 const renderBlock = (block, key) => {
+    if (block === "::instagram") return <InstagramPage key={key} />;
     if (block.startsWith("### ")) return <h3 key={key}>{inline(block.slice(4))}</h3>;
     if (block.startsWith("## ")) return <h2 key={key}>{inline(block.slice(3))}</h2>;
     if (block.startsWith("> ")) return <blockquote key={key}>{inline(block.slice(2))}</blockquote>;

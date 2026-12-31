@@ -9,9 +9,9 @@ const TARGETS = [
     ".about__desktop", ".about__more",
     ".skills__column", ".skills__head", ".skills__tool", ".skills__legend",
     ".qualification__when", ".qualification__dot", ".qualification__card",
-    ".project__card", ".project__toggle",
+    ".project__card", ".folder-toggle",
     ".certifications__card",
-    ".blog__list > li",
+    ".blog__list",
     ".contact__panel", ".contact__intro", ".contact__details > div", ".contact__form > label", ".contact__send",
     ".footer__main > div", ".footer__columns > div",
 ].join(",");

@@ -35,5 +35,11 @@ export const profile = {
     xHandle: "@rengarajks",
     leetcode: "https://leetcode.com/u/rengaraj02k/",
     instagram: "https://www.instagram.com/rengaraj_kamatchinathan/",
+    // Shown in the blog post about Instagram, under the screenshots in public/blog. Update them together.
+    instagramCard: {
+        handle: "rengaraj_kamatchinathan",
+        followers: "83.3K",
+        asOf: "January 2027",
+    },
     avatar: "/profile.webp", // portrait/headshot — hero, blog author, structured data
 };
