@@ -6,7 +6,7 @@ import "./scrollReveal.css";
 const TARGETS = [
     ".home__title-line", ".home__description", ".home__actions", ".home__social", ".home__img", ".home__scroll",
     ".section__label", ".section__subtitle",
-    ".about__card", ".about__more",
+    ".about__desktop", ".about__more",
     ".skills__panel", ".skills__head", ".skills__tool", ".skills__legend",
     ".qualification__when", ".qualification__dot", ".qualification__card",
     ".project__card", ".project__toggle",

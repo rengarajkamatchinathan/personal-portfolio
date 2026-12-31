@@ -2,29 +2,48 @@ import { profile } from "./profile";
 // Story paragraphs can use ==marked words== and [[project-id|linked words]].
 // About section (homepage) + the longer story used on the /about page.
 export const about = {
-    heading: "I take things apart to build them better.",
-    // Homepage bento cards
-    origin: {
-        title: "Obsessed with technology since I was a kid.",
-        text: "Computer science was never really a choice. What started as a passion became my profession, and today I build AI products from idea to production.",
-    },
-    firstCode: {
-        title: "My first code was a game mod.",
-        text: "I edited its skin and map files until the game was mine.",
-    },
-    habit: {
-        title: "Reverse-engineering great products",
-        text: "I break them down to see what makes them work, then use those lessons to build something better.",
-        layers: ["Interface", "Agents", "Services", "Data"], // top to bottom
-    },
-    work: {
-        title: profile.role,
-        text: "I learn and adapt fast, whatever the technology or domain.",
-        focus: ["AI Agents", "Cloud", "Product"],
-    },
-    experience: { value: "2+", label: "years of experience" },
-    base: { title: profile.location, text: "Where I'm based", status: "Open to work" },
-    belief: "I always pick the harder problem.",
+    heading: "Go on, open something.",
+    // Homepage: files on dad's old desktop. The first one starts open; "icon" is a drawing in about/drawings.jsx.
+    files: [
+        {
+            id: "editor",
+            icon: "folder",
+            name: "dad's editor",
+            title: "How it started",
+            text: "I was eight. Dad edited video on a Pentium 4, and I wondered how software like that could even exist. So I went digging through its files to see what it was made of.",
+        },
+        {
+            id: "game",
+            icon: "controller",
+            name: "my game",
+            title: "My first code was a game mod",
+            text: "There was one game I couldn't leave alone. I edited its skin files, map files, whatever I could open, until the game was mine.",
+        },
+        {
+            id: "oops",
+            icon: "disk",
+            name: "oops",
+            title: "The day I wiped everything",
+            text: "At ten I tried to dual-boot dad's computer and ran a clean command. Everything, gone. I found recovery software, got it all back, then dual-booted Vista anyway. Dad bought me a computer of my own.",
+        },
+        {
+            id: "work",
+            icon: "editor",
+            name: "work",
+            title: "What I do now",
+            text: "I build AI agents at Synergech. InfraGenie turns a prompt into production-ready Terraform, and I built its AI layer single-handedly. When its code editor wasn't cutting it, I put a full VS Code inside.",
+            link: { label: "See InfraGenie", href: "#/projects/infragenie" },
+        },
+        {
+            id: "courses",
+            icon: "bin",
+            name: "courses",
+            title: "Recycle bin",
+            text: "Half of what I know didn't come from courses. It came from staring at someone else's product going \"okay, but HOW\", then rebuilding it myself.",
+            link: { label: "See what I rebuilt", href: "#portfolio" },
+        },
+    ],
+    status: "Open to work",
     portrait: { src: profile.avatar, alt: profile.fullName },
     cta: { label: "Read the full story", href: "#/story" },
     // /about page: hero lead + titled sub-sections, rendered in order.
