@@ -1,0 +1,71 @@
+.folder-toggle {
+    display: block;
+    margin: 2rem auto 0;
+    padding: 1rem 1.75rem;
+}
+
+.folder-toggle:focus-visible {
+    outline: 3px solid var(--title-color-dark);
+    outline-offset: 3px;
+}
+
+/* The covers stand behind the folder front and fan out on hover or focus */
+.folder {
+    position: relative;
+    width: min(250px, 100%);
+    height: 108px;
+    margin-top: 5.5rem;
+    padding: 0;
+    background: none;
+}
+
+.folder > :not(.folder__label) {
+    position: absolute;
+    top: -30px;
+    left: calc(50% - 65px);
+    width: 130px;
+    height: 82px;
+    border-radius: 0.5rem;
+    object-fit: cover;
+    object-position: top;
+    box-shadow: 0 5px 14px -5px rgb(0 0 0 / 55%);
+    transition: transform .4s cubic-bezier(.3, 1.5, .5, 1);
+}
+
+/* First cover to the left, last to the right. The label is always the last child. */
+.folder > :first-child:not(:nth-last-child(2)) {
+    transform: translate(-32px, 6px) rotate(-6deg);
+}
+
+.folder > :nth-last-child(2):not(:first-child) {
+    transform: translate(32px, 6px) rotate(6deg);
+}
+
+.folder:is(:hover, :focus-visible) > :not(.folder__label) {
+    transform: translateY(-38px);
+}
+
+.folder:is(:hover, :focus-visible) > :first-child:not(:nth-last-child(2)) {
+    transform: translate(-60px, -26px) rotate(-13deg);
+}
+
+.folder:is(:hover, :focus-visible) > :nth-last-child(2):not(:first-child) {
+    transform: translate(60px, -26px) rotate(13deg);
+}
+
+.folder__label {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    border-radius: 0.4rem 1rem 1rem 1rem;
+    background: linear-gradient(hsl(75, 58%, 64%), hsl(75, 52%, 55%));
+    color: hsl(75, 65%, 12%);
+    font-weight: var(--font-bold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .folder > :not(.folder__label) {
+        transition: none;
+    }
+}
