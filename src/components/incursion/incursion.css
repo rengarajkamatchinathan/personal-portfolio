@@ -1,5 +1,5 @@
-/* The planet in the corner */
-.incursion__globe {
+/* The rune seal in the corner */
+.incursion__seal {
     position: fixed;
     right: 1rem;
     bottom: 1rem;
@@ -14,51 +14,113 @@
     transition: transform .35s;
 }
 
-.incursion__globe canvas {
+.incursion__seal:hover {
+    transform: scale(1.1);
+}
+
+.incursion__seal:focus-visible,
+.incursion__stage button:focus-visible {
+    outline: 3px solid #7d9a2b;
+    outline-offset: 3px;
+}
+
+/* The runes. --lit, from 0 to 1, is how much of a rune is lit, and --split is how far down the dark
+   page begins; RuneSeal.jsx sets both. */
+.seal {
     display: block;
+    position: relative;
     width: 100%;
     height: 100%;
     pointer-events: none;
 }
 
-.incursion__globe:hover {
-    transform: scale(1.1);
-}
-
-.incursion__globe:focus-visible,
-.incursion__stage button:focus-visible {
-    outline: 3px solid #b98519;
-    outline-offset: 3px;
-}
-
-/* The ring around it: how far down the page you are */
-.incursion__ring {
+.seal__runes {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     overflow: visible;
-    transform: rotate(-90deg); /* starts at the top */
-    pointer-events: none;
 }
 
-.incursion__ring circle {
+.seal__runes--on-light {
+    --unlit: #b9bfa6;
+    --bright: #5d7a12;
+    clip-path: inset(-10% -10% calc(100% - var(--split, 110%)) -10%);
+}
+
+.seal__runes--on-dark {
+    --unlit: #8b917a;
+    --bright: #f3ffc9;
+    clip-path: inset(var(--split, 110%) -10% -10% -10%);
+}
+
+.seal__rune path {
     fill: none;
-    stroke: #b9851933;
-    stroke-width: 3;
-}
-
-.incursion__ring .incursion__progress {
-    stroke: #e9a820;
-    stroke-width: 4;
+    stroke-width: 2;
     stroke-linecap: round;
-    stroke-dasharray: 1 2;
-    stroke-dashoffset: 1;
-    filter: drop-shadow(0 0 2px #ffc94d) drop-shadow(0 0 6px #e9a820);
+    stroke-linejoin: round;
 }
 
-.incursion__globe--loading .incursion__ring {
+.seal__cut {
+    stroke: var(--unlit);
+}
+
+.seal__rune .seal__light {
+    stroke: var(--bright);
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: calc(1.02 - var(--lit, 0) * 1.02);
+    opacity: min(1, calc(var(--lit, 0) * 30)); /* no stray dots on unlit runes */
+    transition: stroke-dashoffset .25s ease-out, opacity .15s;
+}
+
+.seal__rune .seal__light--near {
+    stroke: #a5d33580;
+    stroke-width: 4.2;
+}
+
+.seal__rune .seal__light--far {
+    stroke: #a5d33533;
+    stroke-width: 7;
+}
+
+/* A soft glow passes from rune to rune, clockwise, then rests. Lit runes flare, the others glint. */
+.seal__cut {
+    animation: seal-glint 6s var(--wait) infinite;
+}
+
+.seal__rune .seal__light--far {
+    animation: seal-flare 6s var(--wait) infinite;
+}
+
+@keyframes seal-glint {
+    0%, 24%, 100% { stroke: var(--unlit); }
+    10% { stroke: #a5d335; }
+}
+
+@keyframes seal-flare {
+    0%, 24%, 100% { stroke: #a5d33533; stroke-width: 7; }
+    10% { stroke: #a5d33580; stroke-width: 10; }
+}
+
+.seal__crown {
+    fill: var(--unlit);
+}
+
+.seal__crown--lit {
+    fill: var(--bright);
     opacity: 0;
+    transition: opacity .5s;
+}
+
+.seal--done .seal__crown--lit,
+.incursion__seal:hover .seal__crown--lit,
+.incursion__seal--landed .seal__crown--lit {
+    opacity: 1;
+}
+
+/* The planet has just sunk in: every rune answers, then they go back to where the page is */
+.incursion__seal--landed .seal__rune {
+    --lit: 1 !important;
 }
 
 /* Its menu */
@@ -119,27 +181,27 @@
 }
 
 .incursion__menu .incursion__play {
-    background-color: #f3c65a;
-    color: #2c2104;
+    background-color: #d9ec9e;
+    color: #2b3018;
 }
 
 .incursion__menu .incursion__play:hover {
-    background-color: #e9b53c;
+    background-color: #c9dc8b;
 }
 
 .incursion__menu button:focus-visible {
-    outline: 3px solid #b98519;
+    outline: 3px solid #7d9a2b;
     outline-offset: 2px;
 }
 
-/* A gold ring runs around it while the scene loads */
-.incursion__globe--loading::after {
+/* A lime ring runs around it while the scene loads */
+.incursion__seal--loading::after {
     content: "";
     position: absolute;
-    inset: 2px;
+    inset: -6px;
     border: 4px solid transparent;
-    border-top-color: #dda032;
-    border-right-color: #dda03270;
+    border-top-color: #9dbc48;
+    border-right-color: #9dbc4870;
     border-radius: 50%;
     animation: incursion-ring 1s linear infinite;
 }
@@ -288,7 +350,7 @@
 
 /* Here the menu bar is at the bottom of the screen, so everything sits above it */
 @media screen and (max-width: 768px) {
-    .incursion__globe {
+    .incursion__seal {
         right: .5rem;
         bottom: 3.75rem;
         width: 4.75rem;
@@ -308,8 +370,11 @@
 
 @media (prefers-reduced-motion: reduce) {
     .incursion__menu,
-    .incursion__globe,
-    .incursion__globe--loading::after,
+    .incursion__seal,
+    .incursion__seal--loading::after,
+    .seal__cut,
+    .seal__rune .seal__light,
+    .seal__crown--lit,
     .incursion__castle::before {
         animation: none;
         transition: none;

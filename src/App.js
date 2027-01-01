@@ -124,7 +124,7 @@ const App = () => {
       </main>
       <Footer />
       <Incursion hidden={page === STORY_HASH} />
-      {page === STORY_HASH && <ScrollUp />} {/* elsewhere the corner planet does this */}
+      {page === STORY_HASH && <ScrollUp />} {/* elsewhere the rune seal does this */}
     </>
   );
 }
