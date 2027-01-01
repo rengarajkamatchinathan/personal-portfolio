@@ -1,7 +1,7 @@
 import React from 'react';
 import "./footer.css";
 import { FiArrowRight } from "react-icons/fi";
-import { socialLinks } from "../home/Social";
+import { socialLinks } from "./socialLinks";
 import { profile } from "../../data/profile";
 
 const linkGroups = [
@@ -11,14 +11,14 @@ const linkGroups = [
             { label: "Home", href: "#home" },
             { label: "About", href: "#about" },
             { label: "My story", href: "#/story" },
-            { label: "Blog", href: "#blog" },
+            { label: "Writing", href: "#blog" },
             { label: "Projects", href: "#portfolio" },
         ],
     },
     {
         title: "Specifics",
         links: [
-            { label: "Skills", href: "#skills" },
+            { label: "Technical Stack", href: "#skills" },
             { label: "Experience", href: "#experience" },
             { label: "Certifications", href: "#certifications" },
             { label: "Contact", href: "#contact" },

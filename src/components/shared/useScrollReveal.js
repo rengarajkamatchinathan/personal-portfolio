@@ -4,7 +4,7 @@ import "./scrollReveal.css";
 // Everything that rises into place on scroll, in addition to the section headings,
 // which have their own word-by-word version in RevealHeading.
 const TARGETS = [
-    ".home__title-line", ".home__description", ".home__actions", ".home__social", ".home__img", ".home__scroll",
+    ".home__title-line", ".home__description", ".home__actions", ".home__img",
     ".section__label", ".section__subtitle",
     ".about__desktop", ".about__more",
     ".skills__column", ".skills__head", ".skills__tool", ".skills__legend",

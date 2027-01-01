@@ -120,7 +120,7 @@ const Skills = () => {
 
   return (
     <section className="skills section" id="skills">
-        <p className="section__label">Skills</p>
+        <p className="section__label">Technical Stack</p>
         <RevealHeading className="skills__heading" text={capabilities.heading} />
         <div className="skills__container container">
             <div ref={panelRef} className={inView ? "skills__panel skills__panel-visible" : "skills__panel"}>

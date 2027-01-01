@@ -30,7 +30,7 @@ const Blog = () => {
     return (
         <section className="blog section" id="blog">
             <div className="blog__container container">
-                <p className="section__label">Blog</p>
+                <p className="section__label">Writing</p>
                 <RevealHeading className="blog__heading" text={blogHeading} />
                 <ul className="blog__list">
                     {shown.map(({ slug, title, excerpt, date, readTime, topic, cover }) => (

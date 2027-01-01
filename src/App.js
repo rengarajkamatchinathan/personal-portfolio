@@ -5,7 +5,7 @@ import './components/shared/modal.css';
 import Castle from './components/castle/Castle';
 import Header from './components/header/Header';
 import Home from './components/home/Home';
-import Incursion from './components/incursion/Incursion';
+import BackToTop from './components/runeseal/BackToTop';
 import About from './components/about/About';
 import Skills from './components/skills/Skills';
 import Qualification from './components/qualification/Qualification';
@@ -113,9 +113,9 @@ const App = () => {
           <>
             <Home />
             <About />
-            <Skills />
             <Qualification />
             <Portfolio />
+            <Skills />
             <Certifications />
             <Blog />
             <Contact />
@@ -123,8 +123,7 @@ const App = () => {
         )}
       </main>
       <Footer />
-      <Incursion hidden={page === STORY_HASH} />
-      {page === STORY_HASH && <ScrollUp />} {/* elsewhere the rune seal does this */}
+      {page === STORY_HASH ? <ScrollUp /> : <BackToTop />}
     </>
   );
 }

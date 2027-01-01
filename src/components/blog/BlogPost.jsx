@@ -60,7 +60,7 @@ const BlogPost = ({ post }) => {
         <article className="post section">
             <div className="post__container container">
                 <a href="#blog" className="post__back">
-                    <HiOutlineArrowSmLeft /> Back to blog
+                    <HiOutlineArrowSmLeft /> Back to writing
                 </a>
                 <h1 className="post__heading">{post.title}</h1>
                 <p className="post__meta">{post.date} · {post.readTime} read</p>

@@ -1,23 +1,24 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import './header.css';
-import { HiOutlineHome, HiOutlineUser, HiOutlineBadgeCheck, HiOutlinePhotograph, HiOutlinePencilAlt, HiOutlineMail, HiX, HiOutlineMenu } from "react-icons/hi";
+import { HiOutlineHome, HiOutlineBriefcase, HiOutlinePhotograph, HiOutlineCode, HiOutlinePencilAlt, HiOutlineMail, HiX, HiOutlineMenu } from "react-icons/hi";
 import { profile } from "../../data/profile";
 import EncryptedLink from "../shared/EncryptedLink";
 
+// In the order the sections appear on the page
 const LINKS = [
     { id: "home", text: "Home", Icon: HiOutlineHome },
-    { id: "about", text: "About", Icon: HiOutlineUser },
-    { id: "skills", text: "Skills", Icon: HiOutlineBadgeCheck },
+    { id: "experience", text: "Experience", Icon: HiOutlineBriefcase },
     { id: "portfolio", text: "Projects", Icon: HiOutlinePhotograph },
-    { id: "blog", text: "Blog", Icon: HiOutlinePencilAlt },
+    { id: "skills", text: "Technical Stack", Icon: HiOutlineCode },
+    { id: "blog", text: "Writing", Icon: HiOutlinePencilAlt },
     { id: "contact", text: "Contact", Icon: HiOutlineMail },
 ];
 
 const READING_LINE = 0.4; // a section counts as current once its top passes this far down the screen
 
-// The link that a separate page belongs to
+// The link that a separate page belongs to, if any
 const linkOfPage = (page) =>
-    (page.startsWith("#/projects/") && "portfolio") || (page.startsWith("#/blog/") && "blog") || "about";
+    (page.startsWith("#/projects/") && "portfolio") || (page.startsWith("#/blog/") && "blog") || null;
 
 const currentSection = () => {
     const line = window.innerHeight * READING_LINE;
@@ -33,7 +34,7 @@ const Header = ({ page }) => {
     const[Toggle, showMenu] = useState(false);
     const listRef = useRef(null);
     const markerRef = useRef(null);
-    // Sections without a link of their own, such as Experience, leave no link active
+    // Sections without a link of their own, such as About, leave no link active
     const active = page ? linkOfPage(page) : section;
 
     useEffect(() => {

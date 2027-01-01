@@ -1,0 +1,144 @@
+/* The rune seal in the corner */
+.back-to-top {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    width: 6rem;
+    height: 6rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+    z-index: 90; /* under the header and its phone menu */
+    opacity: 0;
+    visibility: hidden; /* until the page is scrolled */
+    transition: transform .35s, opacity .35s, visibility .35s;
+}
+
+.back-to-top--visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+.back-to-top:hover {
+    transform: scale(1.1);
+}
+
+.back-to-top:focus-visible {
+    outline: 3px solid #7d9a2b;
+    outline-offset: 3px;
+}
+
+/* The runes. --lit, from 0 to 1, is how much of a rune is lit, and --split is how far down the dark
+   page begins; RuneSeal.jsx sets both. */
+.seal {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.seal__runes {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.seal__runes--on-light {
+    --unlit: #b9bfa6;
+    --bright: #5d7a12;
+    clip-path: inset(-10% -10% calc(100% - var(--split, 110%)) -10%);
+}
+
+.seal__runes--on-dark {
+    --unlit: #8b917a;
+    --bright: #f3ffc9;
+    clip-path: inset(var(--split, 110%) -10% -10% -10%);
+}
+
+.seal__rune path {
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.seal__cut {
+    stroke: var(--unlit);
+}
+
+.seal__rune .seal__light {
+    stroke: var(--bright);
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: calc(1.02 - var(--lit, 0) * 1.02);
+    opacity: min(1, calc(var(--lit, 0) * 30)); /* no stray dots on unlit runes */
+    transition: stroke-dashoffset .25s ease-out, opacity .15s;
+}
+
+.seal__rune .seal__light--near {
+    stroke: #a5d33580;
+    stroke-width: 4.2;
+}
+
+.seal__rune .seal__light--far {
+    stroke: #a5d33533;
+    stroke-width: 7;
+}
+
+/* A soft glow passes from rune to rune, clockwise, then rests. Lit runes flare, the others glint. */
+.seal__cut {
+    animation: seal-glint 6s var(--wait) infinite;
+}
+
+.seal__rune .seal__light--far {
+    animation: seal-flare 6s var(--wait) infinite;
+}
+
+@keyframes seal-glint {
+    0%, 24%, 100% { stroke: var(--unlit); }
+    10% { stroke: #a5d335; }
+}
+
+@keyframes seal-flare {
+    0%, 24%, 100% { stroke: #a5d33533; stroke-width: 7; }
+    10% { stroke: #a5d33580; stroke-width: 10; }
+}
+
+.seal__crown {
+    fill: var(--unlit);
+}
+
+.seal__crown--lit {
+    fill: var(--bright);
+    opacity: 0;
+    transition: opacity .5s;
+}
+
+.seal--done .seal__crown--lit,
+.back-to-top:hover .seal__crown--lit {
+    opacity: 1;
+}
+
+/* Here the menu bar is at the bottom of the screen, so the seal sits above it */
+@media screen and (max-width: 768px) {
+    .back-to-top {
+        right: .5rem;
+        bottom: 3.75rem;
+        width: 4.75rem;
+        height: 4.75rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .back-to-top,
+    .seal__cut,
+    .seal__rune .seal__light,
+    .seal__crown--lit {
+        animation: none;
+        transition: none;
+    }
+}

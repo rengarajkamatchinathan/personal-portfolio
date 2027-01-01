@@ -1,12 +1,8 @@
-.home__container {
-    row-gap: 5rem;
-}
-
 .home__content {
     position: relative;
     grid-template-columns: 1.35fr 1fr;
     padding-top: 5.5rem;
-    column-gap: 2rem;
+    gap: 2rem;
     align-items: center;
 }
 
@@ -26,7 +22,7 @@
 }
 
 .home__title {
-    font-size: calc(var(--big-font-size) * 0.86);
+    font-size: calc(var(--big-font-size) * 0.74);
     line-height: 1.15;
     letter-spacing: -0.02em;
     margin-bottom: var(--mb-1-5);
@@ -111,40 +107,107 @@
 .home__actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-bottom: var(--mb-2);
+    gap: 0.5rem;
 }
 
+/* Smaller than the buttons elsewhere on the site */
 .home__actions .button {
-    padding: 1rem 1.75rem;
+    position: relative;
+    height: 36px;
+    padding: 0 0.875rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: var(--font-semibold);
+    transition: background-color .2s, color .2s;
+}
+
+/* Keeps the area to tap at 44px */
+.home__actions .button::after {
+    content: '';
+    position: absolute;
+    inset: -4px 0;
+}
+
+.home__actions .button:hover {
+    background-color: hsl(0, 0%, 7%);
 }
 
 .home__actions .button__icon {
-    font-size: 1.25rem;
+    width: 1rem;
+    height: 1rem;
+    margin-left: 0.375rem;
+    transition: transform .2s;
 }
 
-.home__button-outline {
+.home__actions .button:hover .button__icon {
+    transform: translateX(3px);
+}
+
+/* Plain text until hovered */
+.home__actions .home__button-quiet {
+    background-color: transparent;
+    color: var(--text-color);
+}
+
+.home__actions .home__button-quiet:hover {
+    background-color: rgb(0 0 0 / 6%);
+    color: var(--title-color);
+}
+
+/* Registered, so the browser can animate the angle */
+@property --glow-angle {
+    syntax: "<angle>";
+    inherits: true;
+    initial-value: 0deg;
+}
+
+/* Cards with my main areas, across the full width under the text and photo */
+.home__stack {
+    position: relative;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+}
+
+.home__stack-card {
+    position: relative;
+    padding: 0.75rem 1rem;
+    border: 1px solid rgb(0 0 0 / 13%);
+    border-radius: 0.75rem;
     background-color: var(--container-color);
+    transition: --glow-angle .5s cubic-bezier(.16, 1, .3, 1);
+}
+
+/* The lit part of the border: an arc of colour, masked so only its 2px edge shows */
+.home__stack-card::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border: 2px solid transparent;
+    border-radius: inherit;
+    background: conic-gradient(from calc(var(--glow-angle) - 50deg), transparent, hsl(74, 66%, 57%) 30deg, hsl(76, 66%, 33%) 50deg, hsl(74, 66%, 57%) 70deg, transparent 100deg) border-box;
+    -webkit-mask: linear-gradient(#000, #000) padding-box, linear-gradient(#000, #000);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000, #000) padding-box exclude, linear-gradient(#000, #000);
+    opacity: var(--glow, 0);
+    transition: opacity .3s;
+    pointer-events: none;
+}
+
+.home__stack-card dt {
     color: var(--title-color);
-    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 15%);
+    font-weight: var(--font-semibold);
 }
 
-.home__button-outline:hover {
-    color: var(--container-color);
+.home__stack-card dd {
+    font-size: var(--small-font-size);
 }
 
-.home__social {
-    display: flex;
-    column-gap: 1.5rem;
-}
-
-.home__social-icon {
-    font-size: 1.25rem;
-    color: var(--title-color);
-}
-
-.home__social-icon:hover {
-    color: var(--title-color-dark);
+@media (prefers-reduced-motion: reduce) {
+    .home__stack-card, .home__stack-card::after {
+        transition: none;
+    }
 }
 
 .home__img {
@@ -157,31 +220,6 @@
     justify-self: center;
     width: 320px;
     height: 320px;
-}
-
-.wheel {
-    animation: scroll 2s ease infinite;
-}
-
-@keyframes scroll {
-    0% {
-        transform: translateY(0);
-    }
-    30% {
-        transform: translateY(3.75rem);
-    }
-}
-
-.home__scroll-name {
-    color: var(--title-color);
-    font-weight: var(--font-medium);
-    margin-right: var(--mb-0-25);
-    margin-left: 2px;
-}
-
-.home__scroll-arrow {
-    font-size: 1.25rem;
-    color: var(--title-color);
 }
 
 /* BREAK POINTS */
@@ -210,13 +248,14 @@
         width: 160px;
         height: 160px;
     }
-
-    .home__scroll {
-        display: none;
-    }
 }
 
 @media screen and (max-width: 576px) {
+    .home__stack {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+    }
+
     .home__title {
         font-size: clamp(1.25rem, 7vw, 2.35rem);
     }

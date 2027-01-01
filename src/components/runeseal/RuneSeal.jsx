@@ -13,9 +13,6 @@ const LETTERS = {
 const NAME = [..."RENGARAJ"];
 const RUNE_DISTANCE = 82; // from the middle, in a drawing 200 wide
 
-/** The radius of the free space inside the runes, as a share of the seal's width. */
-export const SOCKET_RADIUS = 50 / 200;
-
 const CROWN = "M76 117l-5-32 16 13 13-21 13 21 16-13-5 32z";
 
 /** Lights the runes one after another. share goes from 0 (none) to 1 (all, and the crown). */

@@ -6,11 +6,16 @@ export const profile = {
     brand: "Rengaraj K", // wordmark / site name
     role: "Software Development Engineer",
     hero: {
-        greeting: "Hey, I'm Rengaraj!",
-        headline: "I build AI agents",
-        accent: "that()", // shown in green
-        headlineEnd: "actually ship.",
-        intro: "I'm a **Software Development Engineer** at Synergech, building the agentic AI behind **InfraGenie**, which turns a prompt into production-ready Terraform, and **ATG**, which tests apps end to end with AI agents.",
+        headline: "Building intelligent systems.",
+        accent: "Engineering", // shown in green
+        headlineEnd: "what makes them scale.",
+        intro: "I'm a **Software Development Engineer** at Synergech, focused on engineering AI-driven applications and cloud-native systems. My work spans agentic AI architectures, backend engineering, infrastructure automation, and intelligent application testing. I contribute to the engineering of **InfraGenie** and **ATG**, bringing together LLMs, cloud platforms, and production software systems.",
+        // Cards under the buttons
+        stack: [
+            { area: "AI Engineering", tools: ["Agents", "MCP", "RAG"] },
+            { area: "Cloud Systems", tools: ["AWS", "Azure", "Terraform"] },
+            { area: "Backend", tools: ["Python", "FastAPI", "APIs"] },
+        ],
         // Small cards for the **bold** product names in the intro
         notes: {
             InfraGenie: {

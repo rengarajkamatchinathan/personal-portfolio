@@ -94,7 +94,7 @@
 }
 
 /* BREAK POINTS */
-/* Keep the bottom row clear of the fixed planet in the corner */
+/* Keep the bottom row clear of the fixed rune seal in the corner */
 @media screen and (max-width: 1100px) {
     .footer {
         padding-bottom: 7.75rem;

@@ -1,4 +1,0 @@
-Earth pictures (day, clouds, height, water, lights)
-Taken from the npm package three-globe 2.31.0 (MIT licence), example/img and example/clouds,
-then resized and converted to WebP. They appear to be NASA Blue Marble, topography and
-city lights imagery. The original sources have not been confirmed yet.

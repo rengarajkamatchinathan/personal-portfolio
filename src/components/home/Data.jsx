@@ -3,7 +3,6 @@ import { HiOutlineArrowSmRight } from "react-icons/hi";
 import { profile } from "../../data/profile";
 import HoverCard from "../shared/HoverCard";
 import ProjectImage from "../projects/ProjectImage";
-import Social from "./Social";
 
 const Note = ({ name, note }) => (
   <HoverCard label={name}>
@@ -23,12 +22,11 @@ const withBold = (text, notes) =>
   });
 
 const Data = () => {
-  const { greeting, headline, accent, headlineEnd, intro, notes } = profile.hero;
+  const { headline, accent, headlineEnd, intro, notes } = profile.hero;
 
   return (
     <div className="home__data">
         <h1 className="home__title">
-            <span className="home__title-line">{greeting} </span>
             <span className="home__title-line">{headline} </span>
             <span className="home__title-line">
                 <span className="home__title-accent">
@@ -46,11 +44,10 @@ const Data = () => {
                 See my work
                 <HiOutlineArrowSmRight className="button__icon" />
             </a>
-            <a href="#contact" className="button button--flex home__button-outline">
+            <a href="#contact" className="button button--flex home__button-quiet">
                 Say Hello
             </a>
         </div>
-        <Social />
     </div>
   )
 }
