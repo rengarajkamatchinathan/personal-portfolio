@@ -1,30 +1,29 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { loadInOrder } from "../shared/loadScript";
 import { HiOutlineArrowSmDown, HiOutlineArrowSmUp, HiOutlineGlobeAlt } from "react-icons/hi";
-import createGlobe, { GLOBE_RADIUS } from "./globe";
+import RuneSeal, { lightRunes, splitRunes, SOCKET_RADIUS } from "./RuneSeal";
 import "./incursion.css";
 
 const FOLDER = `${process.env.PUBLIC_URL}/incursion`;
 const RETURN_TIME = 2.4; // seconds the planet takes to glide back to its corner
-const START_DELAY = 1500; // ms the corner planet waits, so the page's opening animation runs smoothly
-const SCROLL_PAUSE = 150; // ms after the last scroll before it turns again
+const FLARE_TIME = 1600; // ms all the runes stay lit after the planet has landed
 
 const prefersCalm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ramp = (from, to, x) => Math.min(1, Math.max(0, (x - from) / (to - from)));
 const ease = (x) => (x < 0.5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2);
 const mix = (a, b, k) => a + (b - a) * k;
 
-// The small planet in the corner. Its ring shows how far down the page you are, and its menu goes to
+// The rune seal in the corner. Its runes light up as you go down the page, and its menu goes to
 // the top or bottom, or plays the easter egg: a full-screen scene. Nothing 3D is loaded until someone
 // reaches for that option.
 const Incursion = ({ hidden }) => {
     const [status, setStatus] = useState("idle"); // idle, loading, open, leaving or failed
     const [finished, setFinished] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
+    const [landed, setLanded] = useState(false); // the planet has just sunk into the seal
     const menuRef = useRef(null);
-    const progressRef = useRef(null);
-    const globeRef = useRef(null);
-    const globeCanvasRef = useRef(null);
+    const runesRef = useRef(null);
+    const sealRef = useRef(null);
     const stageRef = useRef(null);
     const sceneRef = useRef(null);
     const lineRef = useRef(null);
@@ -32,11 +31,7 @@ const Incursion = ({ hidden }) => {
     const closeRef = useRef(null);
     const worldRef = useRef(null);
     const warmingRef = useRef(null);
-    const reachingRef = useRef(false);
     const timeRef = useRef(0);
-    const turnRef = useRef(0);
-    const statusRef = useRef(status);
-    statusRef.current = status;
 
     // Preparing the scene takes a moment, so it starts on hover, before the click
     const warm = useCallback(() => {
@@ -52,19 +47,18 @@ const Incursion = ({ hidden }) => {
         return warmingRef.current;
     }, []);
 
-    const reach = () => { reachingRef.current = true; };
     const prepare = () => { warm().catch(() => {}); }; // a click reports the problem
 
     const scrollTo = (top) => {
         setMenuOpen(false);
-        globeRef.current.focus({ preventScroll: true });
+        sealRef.current.focus({ preventScroll: true });
         window.scrollTo({ top });
     };
 
     const open = async () => {
         if (status === "loading" || status === "open" || status === "leaving") return;
         setMenuOpen(false);
-        globeRef.current.focus({ preventScroll: true });
+        sealRef.current.focus({ preventScroll: true });
         setStatus("loading");
         try {
             await warm();
@@ -82,8 +76,7 @@ const Incursion = ({ hidden }) => {
     // Once the new planet exists, it goes back to the corner by itself
     const close = useCallback(() => {
         setStatus(isFormed() && !prefersCalm() ? "leaving" : "idle");
-        if (globeRef.current) globeRef.current.focus({ preventScroll: true });
-        reachingRef.current = false;
+        if (sealRef.current) sealRef.current.focus({ preventScroll: true });
     }, []);
 
     const goToCastle = () => {
@@ -102,7 +95,6 @@ const Incursion = ({ hidden }) => {
         if (hidden) {
             setMenuOpen(false);
             setStatus("idle");
-            reachingRef.current = false;
         }
     }, [hidden]);
 
@@ -112,14 +104,20 @@ const Incursion = ({ hidden }) => {
         return () => clearTimeout(timer);
     }, [status]);
 
-    // The gold ring fills as the page is scrolled
+    useEffect(() => {
+        if (!landed) return;
+        const timer = setTimeout(() => setLanded(false), FLARE_TIME);
+        return () => clearTimeout(timer);
+    }, [landed]);
+
+    // The runes light up as the page is scrolled, and change colour where the dark footer begins
     useEffect(() => {
         if (hidden) return;
         const update = () => {
             const length = document.documentElement.scrollHeight - window.innerHeight;
-            const share = length > 0 ? ramp(0, length, window.scrollY) : 0;
-            progressRef.current.style.strokeDashoffset = 1 - share;
-            progressRef.current.style.opacity = ramp(0, 0.01, share); // no stray dot at the top
+            lightRunes(runesRef.current, length > 0 ? ramp(0, length, window.scrollY) : 0);
+            const footer = document.querySelector(".footer");
+            splitRunes(runesRef.current, footer ? footer.getBoundingClientRect().top : Infinity);
         };
         update();
         const observer = new ResizeObserver(update); // the page grows as its pictures load
@@ -139,10 +137,10 @@ const Incursion = ({ hidden }) => {
         const onKeyDown = (event) => {
             if (event.key !== "Escape") return;
             setMenuOpen(false);
-            globeRef.current.focus({ preventScroll: true });
+            sealRef.current.focus({ preventScroll: true });
         };
         const onLeave = ({ target }) => {
-            if (!menuRef.current.contains(target) && !globeRef.current.contains(target)) setMenuOpen(false);
+            if (!menuRef.current.contains(target) && !sealRef.current.contains(target)) setMenuOpen(false);
         };
         window.addEventListener("keydown", onKeyDown);
         document.addEventListener("pointerdown", onLeave);
@@ -153,42 +151,6 @@ const Incursion = ({ hidden }) => {
             document.removeEventListener("focusin", onLeave);
         };
     }, [menuOpen]);
-
-    // The corner planet
-    useEffect(() => {
-        if (hidden) return;
-        let frame;
-        let stopped = false;
-        let scrolledAt = -Infinity;
-        const onScroll = () => { scrolledAt = performance.now(); };
-        window.addEventListener("scroll", onScroll, { passive: true });
-        createGlobe(globeCanvasRef.current, `${FOLDER}/globe.webp`).then((draw) => {
-            if (stopped) return;
-            draw(0, 0, 0);
-            if (prefersCalm()) return;
-            let last = performance.now() + START_DELAY;
-            let glow = 0;
-            const tick = (now) => {
-                frame = requestAnimationFrame(tick);
-                const lively = reachingRef.current || statusRef.current === "loading";
-                // At its resting speed the planet moves under a pixel per frame even at 15 frames a second
-                const gap = lively || glow > 0.01 ? 30 : 64;
-                if (now - last < gap || statusRef.current === "open") return;
-                if (!lively && now - scrolledAt < SCROLL_PAUSE) return; // scrolling comes first
-                const step = Math.min(0.1, (now - last) / 1000);
-                last = now;
-                glow += ((lively ? 1 : 0) - glow) * Math.min(1, step * 7);
-                turnRef.current += step * (0.045 + glow * 0.09);
-                draw(now / 1000, turnRef.current, glow);
-            };
-            frame = requestAnimationFrame(tick);
-        }).catch(() => {}); // without its picture the button is empty but still works
-        return () => {
-            stopped = true;
-            window.removeEventListener("scroll", onScroll);
-            cancelAnimationFrame(frame);
-        };
-    }, [hidden]);
 
     // The scene itself
     useEffect(() => {
@@ -268,22 +230,21 @@ const Incursion = ({ hidden }) => {
         };
     }, [status, close]);
 
-    // Closing: the page fades back in around the planet, which shrinks and glides to its corner
+    // Closing: the page fades back in around the planet, which shrinks and sinks into the seal
     useEffect(() => {
         if (status !== "leaving") return;
         const world = worldRef.current;
         const stage = stageRef.current;
         const scene = sceneRef.current;
-        const globe = globeRef.current;
-        const box = globe.getBoundingClientRect();
-        const target = { x: box.left + box.width / 2, y: box.top + box.height / 2, r: box.width * GLOBE_RADIUS };
+        const box = sealRef.current.getBoundingClientRect();
+        const target = { x: box.left + box.width / 2, y: box.top + box.height / 2, r: box.width * SOCKET_RADIUS };
         let last = performance.now();
         let passed = 0;
         let frame;
 
         const place = () => {
             const move = ease(ramp(0.3, RETURN_TIME, passed));
-            world.face(move); // arrives showing the same side as the corner planet
+            world.face(move);
             world.draw(timeRef.current, 0);
             const disc = world.disc();
             const size = (target.r / disc.r) ** move;
@@ -301,11 +262,8 @@ const Incursion = ({ hidden }) => {
             last = now;
             if (passed < RETURN_TIME) {
                 place();
-            } else { // landed: hand over to the small planet
-                if (globe.style.opacity === "0") {
-                    turnRef.current = 0;
-                    globe.style.opacity = "";
-                }
+            } else { // landed: it fades away while all the runes light up
+                setLanded(true);
                 stage.style.opacity = 1 - ramp(RETURN_TIME + 0.1, RETURN_TIME + 0.5, passed);
                 if (passed > RETURN_TIME + 0.5) {
                     setStatus("idle");
@@ -315,13 +273,11 @@ const Incursion = ({ hidden }) => {
             frame = requestAnimationFrame(tick);
         };
 
-        globe.style.opacity = "0";
         stage.style.opacity = 1;
         place();
         frame = requestAnimationFrame(tick);
         return () => {
             cancelAnimationFrame(frame);
-            globe.style.opacity = "";
             stage.style.opacity = 0;
             scene.style.webkitMaskImage = "";
             scene.style.maskImage = "";
@@ -348,22 +304,14 @@ const Incursion = ({ hidden }) => {
             {!hidden && (
                 <button
                     type="button"
-                    ref={globeRef}
-                    className={`incursion__globe${status === "loading" ? " incursion__globe--loading" : ""}`}
+                    ref={sealRef}
+                    className={`incursion__seal${status === "loading" ? " incursion__seal--loading" : ""}${landed ? " incursion__seal--landed" : ""}`}
                     aria-label="Quick menu"
                     aria-expanded={menuOpen}
                     aria-controls="incursion-menu"
-                    onPointerEnter={reach}
-                    onFocus={reach}
-                    onPointerLeave={() => { reachingRef.current = false; }}
-                    onBlur={() => { reachingRef.current = false; }}
                     onClick={() => setMenuOpen((now) => !now && status !== "loading")}
                 >
-                    <canvas ref={globeCanvasRef} />
-                    <svg className="incursion__ring" viewBox="0 0 100 100" aria-hidden="true">
-                        <circle cx="50" cy="50" r="46" />
-                        <circle ref={progressRef} className="incursion__progress" cx="50" cy="50" r="46" pathLength="1" />
-                    </svg>
+                    <RuneSeal ref={runesRef} />
                 </button>
             )}
             {!hidden && (
