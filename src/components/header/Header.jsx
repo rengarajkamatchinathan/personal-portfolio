@@ -18,11 +18,11 @@ const READING_LINE = 0.4; // a section counts as current once its top passes thi
 
 // The link that a separate page belongs to, if any
 const linkOfPage = (page) =>
-    (page.startsWith("#/projects/") && "portfolio") || (page.startsWith("#/blog/") && "blog") || null;
+    (page.startsWith("#/projects/") && "portfolio") || (page.startsWith("#/blog") && "blog") || null;
 
 const currentSection = () => {
     const line = window.innerHeight * READING_LINE;
-    const passed = [...document.querySelectorAll("main > section[id]")].filter((el) => el.getBoundingClientRect().top <= line);
+    const passed = [...document.querySelectorAll("main > section[id], footer[id]")].filter((el) => el.getBoundingClientRect().top <= line);
     return passed.length ? passed[passed.length - 1].id : "home";
 };
 

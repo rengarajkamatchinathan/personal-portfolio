@@ -12,12 +12,11 @@ const TARGETS = [
     ".project__card", ".folder-toggle",
     ".certifications__card",
     ".blog__list",
-    ".contact__panel", ".contact__intro", ".contact__details > div", ".contact__form > label", ".contact__send",
-    ".footer__main > div", ".footer__columns > div",
+    ".contact__intro", ".contact__links", ".contact__form",
 ].join(",");
 
 // Items in the same group appear one after another; separate groups run side by side.
-const GROUPS = ".skills__column, .contact__form, section, footer";
+const GROUPS = ".skills__column, section, footer";
 
 const STEP_MS = 80; // gap between two items of a group
 const MAX_WAIT_MS = 640; // so a fast scroll never leaves the visitor waiting

@@ -16,7 +16,7 @@ const BackToTop = () => {
             const length = document.documentElement.scrollHeight - window.innerHeight;
             lightRunes(runesRef.current, length > 0 ? window.scrollY / length : 0);
             // The runes change colour where the dark footer begins
-            const footer = document.querySelector(".footer");
+            const footer = document.querySelector("footer");
             splitRunes(runesRef.current, footer ? footer.getBoundingClientRect().top : Infinity);
         };
         update();

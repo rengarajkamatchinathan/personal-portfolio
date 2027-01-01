@@ -2,10 +2,10 @@ import React, { useLayoutEffect, useRef } from "react";
 import "./folderToggle.css";
 
 /**
- * Shows and hides the rest of a list. While closed it's a folder with a few hidden items
+ * Shows and hides the rest of a list, or links to all of it when given an href. While closed it's a folder with a few hidden items
  * (the children, up to three) peeking out. Based on Aceternity UI's Images Badge.
  */
-const FolderToggle = ({ open, onToggle, label, children }) => {
+const FolderToggle = ({ open, onToggle, href, label, children }) => {
     const ref = useRef(null);
     const wasOpen = useRef(open);
 
@@ -16,6 +16,15 @@ const FolderToggle = ({ open, onToggle, label, children }) => {
         }
         wasOpen.current = open;
     }, [open]);
+
+    if (href) {
+        return (
+            <a href={href} className="folder-toggle folder">
+                {children}
+                <span className="folder__label">{label}</span>
+            </a>
+        );
+    }
 
     return (
         <button
